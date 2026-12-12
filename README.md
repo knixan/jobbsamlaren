@@ -3,30 +3,135 @@
 En webbapp som samlar jobbannonser från flera källor och använder AI för att
 matcha och rangordna dem mot användarens sökprofiler.
 
-## Så använder du appen
+## Så fungerar Jobbsamlaren
 
-1. **Lägg in din Gemini API-nyckel.** Gå till _Inställningar_ och klistra in en
-   nyckel från [Google AI Studio](https://aistudio.google.com/apikey). Nyckeln
-   behövs för allt som använder AI: CV-analys, AI-ranking och personliga brev.
-   Den sparas krypterad och visas aldrig igen, bara de sista fyra tecknen.
-2. **Fyll i Min profil** om du vill att appen ska skriva personliga brev åt dig.
-   Det du skriver om dig själv används när brevet anpassas till en annons.
-3. **Låt AI granska ditt CV.** Ladda upp ditt CV (PDF eller TXT) under
-   _CV-analys_. Du får förslag på sökprofiler som du kan spara direkt. CV-filen
-   sparas inte.
-4. **Skapa sökprofiler.** Under _Sökprofiler_ kan du ha flera profiler, till
-   exempel en för backend och en för support. Varje profil har roller,
-   nyckelord, platser, arbetsformer och de jobbkällor den ska söka i.
-5. **Hämta jobb.** Tryck på _Hämta jobb_ på en profil. Jobben hämtas bara när
-   du trycker på knappen (eller när du skapar profilen).
-6. **Gå igenom listan under _Jobb_.**
-   - _AI-ranka_ ger jobbet en relevanspoäng och skäl utifrån din profil.
-   - Markera jobben som _Läst_, _Intressant_ eller _Sökt_ allt eftersom.
-   - _Personligt brev_ skriver ett brev anpassat till annonsen.
-   - Stjärnmärk de jobb du vill spara.
-7. **Rensa listan.** _Rensa listan_ tar bort alla jobb utan stjärna, även de
-   du har markerat som sökta. Stjärnmärk därför de jobb du vill ha kvar innan
-   du rensar. Med _Ta bort_ tar du bort ett enskilt jobb.
+Appen samlar jobbannonser från flera jobbsidor i en lista och håller ordning på
+vilka jobb du är intresserad av och har sökt. Du loggar in med ditt eget konto.
+
+I menyn finns Jobb, Sökta jobb, Sökprofiler, Jobbsidor, Om mig och
+Inställningar. På mobilen ligger de under menyknappen högst upp.
+
+Det enda som krävs för att komma igång är en sökprofil. Gemini-nyckeln och
+_Om mig_ är valfria och behövs bara för AI-hjälpen.
+
+### 1. Kom igång: konto och Gemini-nyckel
+
+Skapa ett konto med namn, e-postadress och lösenord. Får du ett mejl med en
+länk klickar du på den för att bekräfta adressen. Länken gäller i 24 timmar.
+
+Vill du ha hjälp av AI lägger du in en egen Gemini-nyckel under
+**Inställningar**. Den skapar du i
+[Google AI Studio](https://aistudio.google.com/api-keys).
+
+- **Med nyckel** kan du AI-ranka jobb, få förslag på sökprofiler från ditt CV
+  och få utkast till personliga brev.
+- **Utan nyckel** kan du fortfarande hämta jobb, sätta status och hålla koll på
+  dina ansökningar.
+
+Nyckeln sparas krypterad. Efteråt visas bara de fyra sista tecknen. Eventuell
+kostnad och kvot ligger på ditt eget Google-konto.
+
+### 2. Sökprofiler
+
+En sökprofil beskriver vad du söker. Du kan ha upp till 10, till exempel en för
+frontend och en för support. Under **Sökprofiler** väljer du _Ny sökprofil_ och
+fyller i:
+
+- **Roller och jobbtitlar:** det här styr sökningen. Skriv dem som de brukar stå
+  i annonser.
+- **Nyckelord:** breddar inte sökningen, men jobb som nämner dem hamnar högre
+  upp i listan.
+- **Platser:** orter eller län.
+- **Arbetsformer:** distans, hybrid och på plats.
+- **Exkludera ord i titeln:** jobb med orden i titeln sorteras bort, till exempel
+  "chef".
+- **Högsta erfarenhetskrav:** jobb som kräver fler år sorteras bort. Lämna tomt
+  för obegränsat.
+- **Jobbkällor:** var profilen ska söka. Alla är valda från början, se
+  [Jobbkällor](#jobbkällor).
+
+Tryck på **"Skapa och hämta jobb"**, så hämtas jobben direkt.
+
+### 3. Skapa sökprofiler från ditt CV (valfritt)
+
+Under **Sökprofiler** väljer du _Skapa från CV_ och laddar upp ditt CV som PDF
+eller TXT, högst 4 MB. Du får upp till fem förslag som du kan ändra, godkänna
+eller avvisa. Ingen profil skapas utan att du godkänner den.
+
+Jobben hämtas inte automatiskt för de här profilerna. Tryck på _Hämta nya jobb_
+när profilen är skapad.
+
+CV:t sparas aldrig. Texten skickas till Gemini för analys och kastas sedan.
+
+### 4. Hämta jobb
+
+Tryck på **"Hämta nya jobb"** under _Jobb_ eller på sökprofilen. Appen hämtar
+inget på egen hand, så tryck när du vill se om det kommit något nytt.
+
+- Efteråt ser du hur många jobb som är nya och om någon källa inte gick att nå.
+- Du kan hämta var femte minut per profil och högst 10 gånger i timmen totalt.
+
+### 5. Gå igenom jobben
+
+Under **Jobb** väljer du sökprofil högst upp. Du kan söka på titel eller företag,
+filtrera på plats, arbetsform och källa, och sortera på relevans eller datum.
+
+Sätt en status på varje jobb, så hamnar det under rätt flik:
+
+- **Nya:** jobb du inte har tagit ställning till. Märket "Ny" försvinner när du
+  öppnar annonsen, men jobbet ligger kvar här.
+- **Intressanta:** jobb du vill spara.
+- **Sökta:** jobb du har sökt. De hamnar också under _Sökta jobb_.
+- **Inte aktuella:** jobb du har valt bort.
+- **Exkluderade av filter:** jobb som profilens filter sorterade bort. På kortet
+  står det varför.
+- **Borttagna:** jobb du har tagit bort. Här kan du ta tillbaka dem.
+
+**"Rensa listan"** tar bort de jobb som syns under Nya. Intressanta, sökta och
+inte aktuella jobb ligger kvar. Ett borttaget jobb kommer inte tillbaka nästa
+gång du hämtar.
+
+### 6. Ta hjälp av AI (valfritt)
+
+Tryck på de tre prickarna på ett jobb:
+
+- **AI-ranka** jämför annonsen med din sökprofil. Du får en poäng från 0 till 100
+  och skälen bakom. Om det framgår av annonsen ser du också arbetsform,
+  senioritet och teknikstack.
+- **Personligt brev** skriver ett utkast till just den annonsen. Fyll först i
+  **Om mig** med din erfarenhet och dina styrkor. Där väljer du också tonläge.
+
+Brevet sparas inte, så kopiera det innan du stänger rutan. Du kan göra högst fem
+AI-anrop i minuten. AI kan ha fel, så läs annonsen och brevet själv innan du
+söker.
+
+### 7. Sökta jobb
+
+När du sätter ett jobb som _Sökt_ läggs det till här med dagens datum. Har du
+sökt ett jobb någon annanstans lägger du till det själv. Då behövs bara titel,
+företag och datum.
+
+- Ansökningarna är grupperade per månad, med de senaste först.
+- Sätt en status, till exempel Skickad, Intervju, Erbjudande eller Avslag.
+- Skriv en anteckning, till exempel om kontaktperson eller vad du skickade med.
+
+### 8. Jobbsidor
+
+Här finns länkar till jobbsidor som appen inte hämtar från, till exempel LinkedIn
+och Indeed. Du kan spara egna länkar, till exempel till en färdig sökning.
+
+### Bra att veta
+
+- Utgångna annonser döljs, men jobb du markerat som intressanta eller sökta
+  ligger kvar.
+- Tar du bort en sökprofil försvinner dess jobb, även de intressanta. Vill du
+  behålla dem väljer du **Pausa** i stället.
+- Ändrar du ett jobb från Sökt till en annan status tas ansökan bort från _Sökta
+  jobb_, med datum och anteckning.
+- Tar du bort en ansökan som kom från _Jobb_ ändras jobbet från Sökt till
+  Intressant.
+- Under **Inställningar** kan du byta lösenord, ladda ner dina data som en
+  JSON-fil och radera kontot. En radering går inte att ångra.
 
 ## Teknik
 
@@ -90,12 +195,13 @@ Vid rotation:
 ## Funktioner
 
 - **Sökprofiler** – skapa profiler med roller, nyckelord, platser och arbetsformer
-- **Jobbmatchning** – annonser hämtas med knappen _Hämta jobb_ och matchas mot profiler
+- **Jobbmatchning** – annonser hämtas med knappen _Hämta nya jobb_ och matchas mot profiler
 - **AI-klassificering** – Gemini rankar matchningar med relevanspoäng, skäl,
   arbetsform, senioritet och teknikstack
 - **CV-analys** – ladda upp CV (PDF/TXT) och få AI-förslag på sökprofiler
-- **Hantera jobblista** – stjärnmärk favoriter, ta bort enskilda jobb eller rensa
-  hela listan (stjärnmärkta skyddas)
+- **Hantera jobblista** – sätt status (Intressant, Sökt, Inte aktuellt), ta bort
+  enskilda jobb eller rensa de nya, och ta tillbaka borttagna
+- **Sökta jobb** – följ upp ansökningar, även de som gjorts utanför appen
 - **Personlig profil & personligt brev** – spara information om dig själv och
   generera anpassade personliga brev riktade till specifika annonser
 
@@ -150,7 +256,8 @@ läggs till i `src/integrations/teamtailor/client.ts`, nya kommunsidor i
 
 ## Schemalagda sökningar
 
-Automatisk hämtning är avstängd: jobben hämtas bara med knappen _Hämta jobb_.
+Automatisk hämtning är avstängd: jobben hämtas bara med knappen
+_Hämta nya jobb_ och när en profil skapas.
 Routen `/api/cron/sync-jobs` finns kvar och hämtar jobb för upp till 50 aktiva
 sökprofiler per anrop. Den är skyddad med `CRON_SECRET` (Bearer-token).
 
@@ -250,9 +357,9 @@ konto. Med Resend: verifiera domänen i `EMAIL_FROM` och prova Glömt lösenord.
 
 ## CV-analys
 
-Ladda upp ett CV (PDF/TXT) under /cv. Gemini analyserar texten och föreslår
-sökprofiler baserat på roller, kompetenser och erfarenhet. Inga profiler
-aktiveras utan godkännande. Filen sparas inte.
+Ladda upp ett CV (PDF/TXT) under _Sökprofiler → Skapa från CV_. Gemini
+analyserar texten och föreslår sökprofiler baserat på roller, kompetenser och
+erfarenhet. Inga profiler skapas utan godkännande. Filen sparas inte.
 
 ## Projektstruktur
 
