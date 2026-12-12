@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { FileTextIcon, SearchIcon } from "lucide-react";
 
@@ -56,6 +57,8 @@ async function ProfilesContent({
   searchParams: ProfilesSearchParams;
 }) {
   const [user, query] = await Promise.all([requireCurrentUser(), searchParams]);
+  // Sessionen är cachad, så Next vet inte att läsningen nedan sker per request.
+  await io();
   const activeTab =
     query.tab === "new" ? "new" : query.tab === "cv" ? "cv" : "list";
 

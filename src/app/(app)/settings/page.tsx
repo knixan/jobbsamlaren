@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 
 import { FormCardSkeleton } from "@/components/app/form-card-skeleton";
 import { PageHeading } from "@/components/app/page-heading";
@@ -49,6 +50,8 @@ export default function SettingsPage() {
 
 async function GeminiSettings() {
   const user = await requireCurrentUser();
+  // Sessionen är cachad, så Next vet inte att läsningen nedan sker per request.
+  await io();
   const status = await getGeminiCredentialStatus(user.id);
 
   return (

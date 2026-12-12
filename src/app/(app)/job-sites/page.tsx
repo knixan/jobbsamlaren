@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 
 import { PageHeading } from "@/components/app/page-heading";
 import { JobSiteListSkeleton } from "@/components/job-sites/job-site-list-skeleton";
@@ -61,6 +62,8 @@ export default function JobSitesPage() {
 
 async function OwnJobSiteLinks() {
   const user = await requireCurrentUser();
+  // Sessionen är cachad, så Next vet inte att läsningen nedan sker per request.
+  await io();
   const links = await prisma.jobSiteLink.findMany({
     where: { userId: user.id },
     select: { id: true, name: true, url: true },

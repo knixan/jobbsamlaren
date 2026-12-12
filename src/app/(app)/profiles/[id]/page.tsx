@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
@@ -63,6 +64,8 @@ async function EditForm({ id }: { id: string }) {
   if (!parsedId.success) notFound();
 
   const user = await requireCurrentUser();
+  // Sessionen är cachad, så Next vet inte att läsningen nedan sker per request.
+  await io();
   const profile = await prisma.searchProfile.findFirst({
     where: { id: parsedId.data, userId: user.id },
     select: {
