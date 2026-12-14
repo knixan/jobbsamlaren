@@ -1,8 +1,15 @@
+import Image from "next/image";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
   BriefcaseBusinessIcon,
+  HashIcon,
+  LayersIcon,
+  LinkIcon,
   ListChecksIcon,
+  MapPinIcon,
+  MonitorIcon,
+  SearchIcon,
   SparklesIcon,
 } from "lucide-react";
 
@@ -27,6 +34,13 @@ const profile = {
   sources: "Platsbanken och ITjobb.se",
   matchCount: 74,
 };
+
+const profileDetails = [
+  { label: "Roller", value: profile.roles, icon: LayersIcon },
+  { label: "Platser", value: profile.locations, icon: MapPinIcon },
+  { label: "Arbetsformer", value: profile.workplaces, icon: MonitorIcon },
+  { label: "Källor", value: profile.sources, icon: LinkIcon },
+];
 
 const matches = [
   {
@@ -60,62 +74,73 @@ export function ProductDemo() {
   return (
     <section
       aria-labelledby="example-profiles-title"
-      className="flex flex-col gap-4"
+      className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,4fr)] xl:gap-6"
     >
-      <div className="flex flex-col gap-1">
-        <h3
-          id="example-profiles-title"
-          className="font-heading text-2xl font-bold tracking-tight"
+      <div className="flex flex-col gap-4 md:max-xl:flex-row-reverse md:max-xl:items-end md:max-xl:justify-between xl:pt-2">
+        <figure
+          data-thread="map"
+          className="landing-map mx-auto mb-3 w-full max-w-md md:max-xl:mx-0 md:max-xl:-mb-5 xl:-ml-6 xl:mb-6 xl:w-[25rem] 2xl:-ml-16 2xl:w-[28rem] xl:max-w-none"
         >
-          Exempelprofil
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Så kan en sökprofil och dess jobbsida se ut med fiktiva annonser.
-        </p>
+          <Image
+            src="/image/sverigekarta-jobbsokare.webp"
+            alt="Tre personer letar efter jobb med förstoringsglas på en Sverigekarta."
+            width={1728}
+            height={720}
+            sizes="(min-width: 640px) 448px, calc(100vw - 40px)"
+            className="h-auto w-full"
+          />
+        </figure>
+        <div className="flex flex-col gap-1">
+          <h3
+            id="example-profiles-title"
+            data-thread="demo-title"
+            className="font-heading text-3xl font-semibold leading-none tracking-tight xl:text-[clamp(1.625rem,2.3vw,2rem)]"
+          >
+            Exempelprofil
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Så kan en sökprofil och dess jobbsida se ut med fiktiva annonser.
+          </p>
+        </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="min-w-0 border border-border">
-          <CardHeader>
-            <CardTitle>
+      <div
+        data-thread="demo"
+        className="landing-demo-frame grid min-w-0 gap-3 p-3 xl:mt-24 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-4"
+      >
+        <Card size="sm" className="landing-demo-panel min-w-0">
+          <CardHeader className="grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 has-data-[slot=card-action]:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <SearchIcon
+              aria-hidden="true"
+              className="landing-demo-icon size-5"
+            />
+            <CardTitle className="col-start-2">
               <h4>Sökprofil</h4>
             </CardTitle>
-            <CardDescription>{profile.name}</CardDescription>
-            <CardAction>
+            <CardDescription className="col-start-2">
+              {profile.name}
+            </CardDescription>
+            <CardAction className="col-start-3">
               <Badge className={PROFILE_TONE}>Aktiv</Badge>
             </CardAction>
           </CardHeader>
           <CardContent>
-            <dl className="grid gap-x-4 gap-y-3 min-[375px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 lg:gap-y-5">
+            <dl className="landing-demo-fields grid [&>div]:grid-cols-[6.25rem_minmax(0,1fr)]">
+              {profileDetails.map(({ label, value, icon: Icon }) => (
+                <div key={label}>
+                  <dt>
+                    <Icon aria-hidden="true" className="size-4" />
+                    {label}
+                  </dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
               <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Roller
-                </dt>
-                <dd className="mt-1">{profile.roles}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Platser
-                </dt>
-                <dd className="mt-1">{profile.locations}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Arbetsformer
-                </dt>
-                <dd className="mt-1">{profile.workplaces}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Källor
-                </dt>
-                <dd className="mt-1">{profile.sources}</dd>
-              </div>
-              <div className="col-span-full">
-                <dt className="text-xs font-medium text-muted-foreground">
+                <dt>
+                  <HashIcon aria-hidden="true" className="size-4" />
                   Nyckelord
                 </dt>
-                <dd className="mt-1.5 flex flex-wrap gap-1.5">
+                <dd className="flex flex-wrap gap-1">
                   {profile.keywords.map((keyword) => (
                     <Badge key={keyword} variant="outline">
                       {keyword}
@@ -125,8 +150,8 @@ export function ProductDemo() {
               </div>
             </dl>
           </CardContent>
-          <CardFooter className="mt-auto">
-            <p className="flex items-center gap-2 font-medium text-primary">
+          <CardFooter className="mt-auto border-t-0 bg-transparent pt-0">
+            <p className="landing-demo-total flex flex-wrap items-center gap-2 font-medium">
               {profile.matchCount} matchande jobb
               <ArrowRightIcon
                 aria-hidden="true"
@@ -137,12 +162,13 @@ export function ProductDemo() {
           </CardFooter>
         </Card>
 
-        <Card className="min-w-0 border border-border">
+        <Card size="sm" className="landing-demo-panel landing-leaf min-w-0">
           <CardHeader>
             <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-                <BriefcaseBusinessIcon aria-hidden="true" className="size-5" />
-              </span>
+              <BriefcaseBusinessIcon
+                aria-hidden="true"
+                className="landing-demo-icon size-5 shrink-0"
+              />
               <div className="min-w-0">
                 <CardTitle>
                   <h4>Jobbsidan</h4>
@@ -154,17 +180,15 @@ export function ProductDemo() {
             </div>
           </CardHeader>
           <CardContent>
-            <ul role="list" className="flex flex-col gap-3">
+            <ul role="list" className="flex flex-col gap-2">
               {matches.map((match) => (
                 <li
                   key={match.title}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-background/70 p-3"
+                  className="landing-demo-match flex flex-col gap-1.5 rounded-xl border border-border p-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
                     <div className="min-w-0 grow basis-36">
-                      <h5 className="font-heading font-semibold">
-                        {match.title}
-                      </h5>
+                      <h5 className="font-semibold">{match.title}</h5>
                       <p className="text-xs leading-5 text-muted-foreground">
                         {match.company} · {match.location} · {match.source}
                       </p>
@@ -193,7 +217,7 @@ export function ProductDemo() {
               ))}
             </ul>
           </CardContent>
-          <CardFooter className="mt-auto">
+          <CardFooter className="mt-auto border-t-0 bg-transparent pt-0">
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               <ListChecksIcon
                 aria-hidden="true"

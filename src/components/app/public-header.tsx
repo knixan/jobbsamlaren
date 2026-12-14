@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { BrandLogo } from "@/components/app/brand-logo";
 import { MobileMenu } from "@/components/app/mobile-menu";
-import { ThemeToggle } from "@/components/app/theme-toggle";
 import {
   LandingHeaderLink,
   SignedOutHeaderLink,
@@ -18,7 +17,10 @@ const sectionLinks = [
   { href: "/#donera", label: "Stöd oss" },
 ] as const;
 
-/** Sidhuvudet på startsidan, inloggning, registrering och de juridiska sidorna. */
+/**
+ * Sidhuvudet på startsidan, inloggning, registrering och de juridiska sidorna.
+ * De har samma mörka utseende i båda lägena, så temaknappen finns bara i appen.
+ */
 export function PublicHeader() {
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-5 py-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
@@ -33,7 +35,6 @@ export function PublicHeader() {
       <SectionLinks className="hidden lg:flex" />
 
       <div className="flex items-center gap-2 justify-self-end">
-        <ThemeToggle />
         {/* Sessionen läses vid förfrågan; det statiska skalet visar utloggat läge. */}
         <div className="hidden lg:block">
           <AccountLinks />

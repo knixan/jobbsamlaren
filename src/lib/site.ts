@@ -1,6 +1,7 @@
 /** Uppgifter om tjänsten som visas i footern, policyn, villkoren och mejlen. */
 export const SITE_NAME = "Jobbsamlaren";
 export const SITE_URL = "https://www.jobbsamlaren.se";
+export const SITE_LOGO_PATH = "/image/logga.png";
 export const CONTACT_EMAIL = "kontakt@jobbsamlaren.se";
 
 /** PayPals donationssida. En vanlig länk, inget skript från PayPal laddas. */

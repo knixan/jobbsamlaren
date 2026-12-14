@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ExternalLinkIcon } from "lucide-react";
+import { ArrowUpRightIcon, UsersIcon } from "lucide-react";
 
 import {
   advisorDialogues,
   type DialogueLine,
 } from "@/components/landing/advisor-dialogue-data";
-import { buttonVariants } from "@/components/ui/button";
+import { outlineCta, primaryCta } from "@/components/landing/cta-styles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Carousel,
@@ -63,21 +63,51 @@ const speakers = {
   participant: "Deltagaren",
 };
 
+type PageTurn = { from: number; direction: "next" | "previous" };
+
 export function AdvisorDialogues() {
   const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(0);
+  const [{ current, turn }, setPage] = useState<{
+    current: number;
+    turn: PageTurn | null;
+  }>({ current: 0, turn: null });
 
   useEffect(() => {
     if (!api) return;
 
-    const updateCurrent = () => setCurrent(api.selectedScrollSnap());
-    updateCurrent();
-    api.on("select", updateCurrent);
-    api.on("reInit", updateCurrent);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const turnPage = () => {
+      const nextIndex = api.selectedScrollSnap();
+      const animate = !reducedMotion.matches;
+      setPage((page) => {
+        if (nextIndex === page.current) return page;
+        return {
+          current: nextIndex,
+          turn: animate
+            ? {
+                from: page.current,
+                direction: nextIndex > page.current ? "next" : "previous",
+              }
+            : null,
+        };
+      });
+    };
+    const resetPage = () => {
+      setPage({ current: api.selectedScrollSnap(), turn: null });
+    };
+    const stopMotion = () => {
+      if (reducedMotion.matches) resetPage();
+    };
+
+    resetPage();
+    api.on("select", turnPage);
+    api.on("reInit", resetPage);
+    reducedMotion.addEventListener("change", stopMotion);
 
     return () => {
-      api.off("select", updateCurrent);
-      api.off("reInit", updateCurrent);
+      api.off("select", turnPage);
+      api.off("reInit", resetPage);
+      reducedMotion.removeEventListener("change", stopMotion);
     };
   }, [api]);
 
@@ -89,48 +119,52 @@ export function AdvisorDialogues() {
     >
       <h2
         id="dialogues-title"
-        className="font-heading text-3xl font-bold tracking-tight sm:text-4xl"
+        data-thread="dialogues-title"
+        className="landing-heading"
       >
-        När Rusta &amp; Matcha inte håller
+        <span className="landing-title-line">När Rusta &amp; Matcha</span>{" "}
+        <span className="landing-title-line landing-title-accent">
+          inte håller
+        </span>
       </h2>
-      <p className="max-w-3xl text-muted-foreground">
+      <p className="mt-2 max-w-[42rem] leading-[1.65] text-[#f0dfe6]">
         En bra handledare kan göra stor skillnad. Tyvärr har inte alla
         handledare rätt kompetens för just dig! Samtalen nedan visar samtal
         tagna ur verkligheten från Rusta och Matcha.
       </p>
-      <p className="max-w-3xl text-muted-foreground">
+      <p
+        data-thread="dialogues-text"
+        className="max-w-[42rem] leading-[1.65] text-[#f0dfe6]"
+      >
         Vill du ha ett bollplank? Sök en mentor med rätt kompetens via Rootr,
         där du också kan visa upp din portfolio. I Jobbsamlaren hittar du jobb
         som passar din kompetens och håller koll på vilka du har sökt.
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="mb-6 mt-3 flex flex-wrap gap-3">
         <a
           href="https://tech.rootr.se/mentor"
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonVariants()}
+          className={primaryCta}
         >
           Sök mentor
-          <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
+          <ArrowUpRightIcon data-icon="inline-end" aria-hidden="true" />
           <span className="sr-only">(öppnas i en ny flik)</span>
         </a>
         <a
           href="https://mentor.rootr.se/"
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonVariants({ variant: "outline" })}
+          className={outlineCta}
         >
           Bli mentor
-          <ExternalLinkIcon data-icon="inline-end" aria-hidden="true" />
+          <UsersIcon data-icon="inline-end" aria-hidden="true" />
           <span className="sr-only">(öppnas i en ny flik)</span>
         </a>
       </div>
       <Carousel
         setApi={setApi}
-        opts={{
-          align: "start",
-          breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
-        }}
+        opts={{ align: "start", duration: 0 }}
         aria-label="Illustrerade samtal om jobbsökande"
         aria-roledescription="karusell"
       >
@@ -151,67 +185,127 @@ export function AdvisorDialogues() {
           </div>
         </div>
 
-        <CarouselContent className="items-start touch-pan-y touch-pinch-zoom">
-          {advisorDialogues.map(({ title, lines, scene: sceneId }, index) => {
-            const active = index === current;
-            const scene = sceneId ? scenes[sceneId] : undefined;
-            const portraits = scene?.portraits ?? defaultPortraits;
-
-            return (
-              <CarouselItem
-                key={title}
-                aria-hidden={!active}
-                aria-roledescription="kort"
-                aria-label={`Samtal ${index + 1} av ${advisorDialogues.length}`}
-                className={cn(!active && "h-0")}
-              >
-                <Card className="gap-0 border py-0 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center">
-                  <Image
-                    src={
-                      scene?.src ??
-                      defaultIllustrations[index % defaultIllustrations.length]
-                    }
-                    alt={scene?.alt ?? ""}
-                    draggable={false}
-                    width={1200}
-                    height={800}
-                    sizes="(min-width: 1280px) 623px, (min-width: 1024px) 50vw, calc(100vw - 40px)"
-                    className="h-auto w-full lg:rounded-none"
-                  />
-                  <div className="flex min-w-0 flex-col gap-4 py-4 sm:py-6">
-                    <CardHeader>
-                      <CardTitle>
-                        <h3 className="text-lg">{title}</h3>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ol role="list" className="flex flex-col gap-3">
-                        {lines.map((line, lineIndex) =>
-                          "direction" in line ? (
-                            <li
-                              key={lineIndex}
-                              className="px-2 text-sm text-muted-foreground italic"
-                            >
-                              {line.direction}
-                            </li>
-                          ) : (
-                            <SpeechBubble
-                              key={lineIndex}
-                              line={line}
-                              portraits={portraits}
-                            />
-                          ),
-                        )}
-                      </ol>
-                    </CardContent>
-                  </div>
-                </Card>
-              </CarouselItem>
-            );
-          })}
-        </CarouselContent>
+        <div
+          data-thread="book"
+          className="landing-comic-book"
+          data-turning={turn ? "" : undefined}
+        >
+          <div className="landing-comic-track">
+            <CarouselContent className="items-start touch-pan-y touch-pinch-zoom">
+              {advisorDialogues.map(({ title }, index) => (
+                <CarouselItem
+                  key={title}
+                  aria-hidden={index !== current}
+                  aria-roledescription="blad"
+                  aria-label={`Samtal ${index + 1} av ${advisorDialogues.length}`}
+                  className={cn(index !== current && "h-0")}
+                >
+                  <DialoguePage index={index} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </div>
+          {turn && (
+            <div
+              key={`${turn.from}-${current}`}
+              aria-hidden="true"
+              data-page-turn={turn.direction}
+              className="landing-comic-leaf"
+              onAnimationEnd={(event) => {
+                if (event.target !== event.currentTarget) return;
+                setPage((page) =>
+                  page.turn === turn ? { ...page, turn: null } : page,
+                );
+              }}
+            >
+              <div className="landing-comic-front">
+                <DialoguePage index={turn.from} />
+              </div>
+              <div className="landing-comic-back" />
+            </div>
+          )}
+          {current > 0 && (
+            <PageCorner
+              direction="previous"
+              onClick={() => api?.scrollPrev()}
+            />
+          )}
+          {current < advisorDialogues.length - 1 && (
+            <PageCorner direction="next" onClick={() => api?.scrollNext()} />
+          )}
+        </div>
       </Carousel>
     </section>
+  );
+}
+
+/** Genväg för mus. Pilknapparna ovanför gör samma sak för tangentbord och skärmläsare. */
+function PageCorner({
+  direction,
+  onClick,
+}: {
+  direction: PageTurn["direction"];
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      data-direction={direction}
+      className="landing-comic-corner"
+      onClick={onClick}
+    />
+  );
+}
+
+function DialoguePage({ index }: { index: number }) {
+  const { title, lines, scene: sceneId } = advisorDialogues[index];
+  const scene = sceneId ? scenes[sceneId] : undefined;
+  const portraits = scene?.portraits ?? defaultPortraits;
+
+  return (
+    <Card className="landing-comic-paper gap-0 overflow-hidden border py-0 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center">
+      <Image
+        src={
+          scene?.src ??
+          defaultIllustrations[index % defaultIllustrations.length]
+        }
+        alt={scene?.alt ?? ""}
+        draggable={false}
+        width={1200}
+        height={800}
+        sizes="(min-width: 1280px) 623px, (min-width: 1024px) 50vw, calc(100vw - 40px)"
+        className="h-auto w-full lg:rounded-none"
+      />
+      <div className="flex min-w-0 flex-col gap-4 py-4 sm:py-6">
+        <CardHeader>
+          <CardTitle>
+            <h3 className="text-lg">{title}</h3>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ol role="list" className="flex flex-col gap-3">
+            {lines.map((line, lineIndex) =>
+              "direction" in line ? (
+                <li
+                  key={lineIndex}
+                  className="px-2 text-sm text-muted-foreground italic"
+                >
+                  {line.direction}
+                </li>
+              ) : (
+                <SpeechBubble
+                  key={lineIndex}
+                  line={line}
+                  portraits={portraits}
+                />
+              ),
+            )}
+          </ol>
+        </CardContent>
+      </div>
+    </Card>
   );
 }
 

@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_LOGO_PATH, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -18,7 +18,7 @@ const structuredData = {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/image/jobbsamlaren-symbol.png`,
+      logo: `${SITE_URL}${SITE_LOGO_PATH}`,
       email: CONTACT_EMAIL,
     },
   ],

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
+import { outlineCta, primaryCta } from "@/components/landing/cta-styles";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/session";
 
@@ -34,7 +35,7 @@ export async function LandingCallToAction() {
   const user = await getCurrentUser();
   return user ? (
     <div className="flex flex-wrap gap-3">
-      <Link className={buttonVariants({ size: "lg" })} href="/dashboard">
+      <Link className={primaryCta} href="/dashboard">
         Till mina jobb{" "}
         <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
       </Link>
@@ -47,14 +48,11 @@ export async function LandingCallToAction() {
 export function SignedOutCallToAction() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Link className={buttonVariants({ size: "lg" })} href="/sign-up">
+      <Link className={primaryCta} href="/sign-up">
         Registrera gratis
         <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
       </Link>
-      <Link
-        className={buttonVariants({ size: "lg", variant: "outline" })}
-        href="#sa-funkar-det"
-      >
+      <Link className={outlineCta} href="#sa-funkar-det">
         Så funkar det
       </Link>
     </div>

@@ -117,7 +117,6 @@
   --heading-surface: #ffffff;
   --heading-glow: #dfc0e8;
   --heading-aside: rgb(255 255 255 / 75%);
-  --bubble-surface: var(--card);
   --info: #2d5f8f;
   --status-new: #2d5f8f;
   --status-new-bg: #e1ecf8;
@@ -137,10 +136,899 @@
 
 @layer components {
   .landing-surface {
+    --font-landing-heading: var(--font-playfair-display), "Georgia", serif;
+    --background: #25112e;
+    --foreground: #fff3e4;
+    --card: #35183e;
+    --card-foreground: #fff3e4;
+    --popover: #35183e;
+    --popover-foreground: #fff3e4;
+    --primary: #f0a08d;
+    --primary-foreground: #2b122e;
+    --secondary: #4a2452;
+    --secondary-foreground: #fff3e4;
+    --muted: #44204c;
+    --muted-foreground: #dbc5d7;
+    --accent: #51255b;
+    --accent-foreground: #ffe5c7;
+    --border: rgb(255 235 220 / 18%);
+    --input: rgb(255 235 220 / 22%);
+    --ring: #f3a58f;
+    --brand-purple: #dda1e5;
+    --glow-purple: rgb(168 82 177 / 30%);
+    --glow-peach: rgb(241 145 121 / 22%);
+    color: var(--foreground);
     background:
-      radial-gradient(ellipse at 75% 5%, var(--glow-purple), transparent 43%),
-      radial-gradient(ellipse at 0% 55%, var(--glow-peach), transparent 42%),
-      var(--background);
+      radial-gradient(
+        ellipse at 86% 5%,
+        rgb(148 66 164 / 36%),
+        transparent 34%
+      ),
+      radial-gradient(
+        ellipse at -8% 38%,
+        rgb(176 70 134 / 24%),
+        transparent 34%
+      ),
+      radial-gradient(
+        ellipse at 70% 72%,
+        rgb(103 47 127 / 25%),
+        transparent 38%
+      ),
+      linear-gradient(180deg, #2c1434 0%, var(--background) 38%, #211026 100%);
+    overflow: clip;
+  }
+
+  .landing-surface > header {
+    position: relative;
+    z-index: 20;
+  }
+
+  /* Ljusskenen (::before/::after) slutar alltid inom sin egen ruta
+     (closest-side). Går toningen utanför klipps den och syns som en kant. */
+  .landing-hero::before {
+    position: absolute;
+    inset: 2rem -55% auto -35%;
+    height: 60rem;
+    background:
+      radial-gradient(
+        ellipse closest-side at 56% 46%,
+        rgb(241 150 140 / 14%),
+        rgb(241 150 140 / 8%) 35%,
+        rgb(241 150 140 / 3%) 68%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse closest-side at 50% 50%,
+        rgb(150 70 166 / 44%),
+        rgb(150 70 166 / 27%) 35%,
+        rgb(150 70 166 / 10%) 68%,
+        transparent
+      );
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-hero::after {
+    position: absolute;
+    z-index: 0;
+    right: -14%;
+    bottom: -11rem;
+    left: 30%;
+    height: 24rem;
+    background: radial-gradient(
+      ellipse closest-side at 50% 50%,
+      rgb(129 58 146 / 46%),
+      rgb(129 58 146 / 29%) 35%,
+      rgb(129 58 146 / 10%) 68%,
+      transparent
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-title {
+    position: relative;
+    font-size: clamp(2.75rem, 13.2vw, 5.25rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  /* Toningen målas bara inom radens ruta. Luften runt om, som marginalen tar
+     tillbaka, gör att j, g och kursivens utsläng inte klipps. */
+  .landing-title-line {
+    display: block;
+    width: fit-content;
+    margin: -0.1em -0.12em -0.28em;
+    padding: 0.1em 0.12em 0.28em;
+    background: linear-gradient(
+      100deg,
+      #fff6ea 0%,
+      #ffe6d6 38%,
+      #fff3e4 66%,
+      #ffdccb 100%
+    );
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .landing-title-accent {
+    background-image: linear-gradient(
+      100deg,
+      #d99bec 2%,
+      #f9b3a4 34%,
+      #f7a2ae 62%,
+      #e39be6 96%
+    );
+    font-style: italic;
+  }
+
+  /* Sektionsrubrik i samma stil som heron. Delarna får brytas på egna rader. */
+  .landing-heading {
+    font-size: clamp(2.1rem, 8.4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .landing-heading .landing-title-line {
+    display: inline-block;
+  }
+
+  .landing-title-fade {
+    background-image: linear-gradient(
+      100deg,
+      #fff6ea 45%,
+      #fbd3dc 70%,
+      #dda1e5 100%
+    );
+  }
+
+  /* Måtten är i em så att pilen följer rubriken i alla storlekar. */
+  .landing-title-arrow {
+    position: absolute;
+    top: 0.45em;
+    left: 3.33em;
+    width: 2.6em;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .landing-cta {
+    background-image: linear-gradient(100deg, #fbc39c, #f3978f);
+  }
+
+  .landing-cta:hover {
+    background-image: linear-gradient(100deg, #ffd0ae, #f8a89f);
+  }
+
+  @media (min-width: 64rem) {
+    .landing-hero::before {
+      inset: -8rem -20% auto 26%;
+      height: 48rem;
+    }
+
+    .landing-title {
+      font-size: clamp(4.1rem, 6.3vw, 5.65rem);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .landing-title-line {
+      background: none;
+      -webkit-text-fill-color: currentcolor;
+    }
+  }
+
+  .landing-hero-art {
+    z-index: 1;
+    animation: landing-hero-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: 60% 70%;
+  }
+
+  .landing-hero-art img {
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-hero-art:hover img {
+    transform: translateY(-0.45rem) rotate(0.6deg) scale(1.015);
+  }
+
+  .landing-orbit {
+    position: absolute;
+    border: 1px solid rgb(241 170 188 / 24%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .landing-orbit-one {
+    top: 16%;
+    right: 4%;
+    width: 58%;
+    aspect-ratio: 1.45;
+    transform: rotate(-17deg);
+  }
+
+  .landing-orbit-two {
+    right: 15%;
+    bottom: 8%;
+    width: 38%;
+    aspect-ratio: 1;
+    transform: rotate(12deg);
+  }
+
+  /* Guldtråden genom hela startsidan. Ligger bakom allt innehåll. */
+  .landing-thread {
+    --thread-drawn: 0;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #f0a470;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    pointer-events: none;
+  }
+
+  .landing-thread path {
+    opacity: 0.8;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--thread-drawn));
+    transition: stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .landing-thread .landing-thread-glow {
+    opacity: 0.1;
+    stroke-width: 8;
+  }
+
+  .landing-how-composition {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-how-composition::before {
+    position: absolute;
+    z-index: -1;
+    inset: -45% -22%;
+    background:
+      radial-gradient(
+        ellipse closest-side at 40% 52%,
+        rgb(241 145 121 / 20%),
+        rgb(241 145 121 / 12%) 35%,
+        rgb(241 145 121 / 4%) 68%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse closest-side at 45% 50%,
+        rgb(125 57 139 / 40%),
+        rgb(125 57 139 / 25%) 35%,
+        rgb(125 57 139 / 9%) 68%,
+        transparent
+      );
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-story-figure {
+    --story-zoom: 1;
+    isolation: isolate;
+    padding: clamp(0.35rem, 1.2vw, 0.8rem);
+    filter: drop-shadow(0 28px 32px rgb(10 3 15 / 28%));
+  }
+
+  .landing-story-figure::before {
+    position: absolute;
+    z-index: -1;
+    inset: -8%;
+    background: radial-gradient(
+      ellipse closest-side,
+      rgb(154 78 153 / 58%),
+      transparent
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-story-figure img {
+    transform: scale(var(--story-zoom));
+    transform-origin: left center;
+    transition: transform 650ms ease-out;
+  }
+
+  .landing-story-figure:hover img {
+    transform: scale(calc(var(--story-zoom) + 0.03));
+  }
+
+  .landing-steps {
+    position: relative;
+    display: grid;
+    gap: clamp(0.75rem, 1.5vw, 1.125rem);
+    overflow: clip;
+    padding-block: 0.2rem 0.55rem;
+  }
+
+  .landing-step {
+    --step-offset: calc(var(--step-index) * clamp(0.15rem, 0.8vw, 0.55rem));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(0.75rem, 2vw, 1.15rem);
+    margin-inline-start: var(--step-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-steps[data-visible="true"] .landing-step {
+      animation: landing-step-arrive 650ms cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--step-index) * 160ms) both;
+    }
+  }
+
+  @keyframes landing-step-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(4rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .landing-step-icon {
+    display: grid;
+    width: clamp(2.65rem, 4vw, 3.5rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid rgb(255 203 201 / 50%);
+    border-radius: 0.95rem 1.35rem 1rem 1.25rem;
+    background:
+      radial-gradient(
+        ellipse at 20% 5%,
+        rgb(245 170 204 / 38%),
+        transparent 75%
+      ),
+      linear-gradient(145deg, #683963, #965467);
+    color: #fff3da;
+    box-shadow:
+      inset 0 0 1rem rgb(255 208 193 / 15%),
+      0 0.4rem 1.2rem -0.5rem rgb(68 34 71 / 42%);
+    transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-step:nth-child(2) .landing-step-icon {
+    background:
+      radial-gradient(
+        ellipse at 20% 5%,
+        rgb(255 211 142 / 34%),
+        transparent 70%
+      ),
+      linear-gradient(145deg, #6d3b70, #b45b87);
+  }
+
+  .landing-step:nth-child(3) .landing-step-icon {
+    background:
+      radial-gradient(
+        ellipse at 20% 5%,
+        rgb(244 196 218 / 42%),
+        transparent 70%
+      ),
+      linear-gradient(145deg, #70436f, #a54f6d);
+  }
+
+  .landing-step:hover .landing-step-icon {
+    transform: translateY(-0.15rem) rotate(-3deg);
+  }
+
+  .landing-details {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-details::before {
+    position: absolute;
+    z-index: -1;
+    inset: -14rem -22%;
+    background:
+      radial-gradient(
+        ellipse closest-side at 68% 42%,
+        rgb(167 80 134 / 32%),
+        rgb(167 80 134 / 20%) 35%,
+        rgb(167 80 134 / 7%) 68%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse closest-side at 30% 62%,
+        rgb(150 74 130 / 28%),
+        rgb(150 74 130 / 17%) 35%,
+        rgb(150 74 130 / 6%) 68%,
+        transparent
+      );
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing-feature-card {
+    --primary: #efb3db;
+    --secondary: #562b55;
+    border: 1px solid var(--border);
+    border-block-start-color: rgb(255 217 183 / 36%);
+    background:
+      radial-gradient(
+        ellipse at 100% 100%,
+        rgb(167 79 133 / 27%),
+        transparent 58%
+      ),
+      linear-gradient(145deg, #442343, #2d172f 68%);
+    box-shadow: 0 18px 34px -23px rgb(12 4 17 / 82%);
+  }
+
+  .landing-feature-icon {
+    border: 1px solid rgb(255 219 205 / 24%);
+    border-radius: 0.8rem 1rem 0.8rem 1.05rem;
+    background: linear-gradient(145deg, #915276, #5c3057);
+    color: var(--accent-foreground);
+  }
+
+  .landing-demo-frame {
+    --primary: #efb3db;
+    --card: #311a34;
+    border: 1px solid rgb(255 218 188 / 26%);
+    border-radius: 1.65rem;
+    background:
+      radial-gradient(
+        ellipse at 12% 0%,
+        rgb(237 159 154 / 19%),
+        transparent 52%
+      ),
+      linear-gradient(145deg, rgb(98 51 84 / 77%), rgb(52 27 58 / 72%));
+    box-shadow:
+      inset 0 0 22px rgb(244 158 199 / 8%),
+      0 20px 34px -24px rgb(12 4 17 / 84%);
+  }
+
+  .landing-demo-panel,
+  .landing-demo-match {
+    background:
+      linear-gradient(145deg, rgb(255 207 220 / 5%), transparent), var(--card);
+  }
+
+  .landing-demo-icon,
+  .landing-demo-fields svg {
+    flex-shrink: 0;
+    color: #e7afc9;
+  }
+
+  .landing-demo-fields > div {
+    display: grid;
+    align-items: start;
+    gap: 0.4rem;
+    padding-block: 0.42rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .landing-demo-fields dt {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .landing-demo-total {
+    width: fit-content;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: linear-gradient(115deg, #f8c3d7, var(--primary));
+    color: var(--primary-foreground);
+  }
+
+  /* Sverigebilden lutar sig mot exempelkortets överkant. */
+  .landing-map {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1.1rem 1.1rem rgb(12 4 17 / 42%));
+    transform: rotate(-7deg);
+  }
+
+  /* Kort som blad i en bok: de slår upp från ryggen när de rullar in, och
+     lyfts lätt vid hovring. */
+  .landing-leaf {
+    --leaf-angle: -64deg;
+    position: relative;
+    transform-origin: left center;
+    transition:
+      scale 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      translate 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-leaf-left {
+    --leaf-angle: 64deg;
+    transform-origin: right center;
+  }
+
+  @media (hover: hover) {
+    .landing-leaf:hover {
+      scale: 1.015;
+      translate: 0 -0.3rem;
+    }
+  }
+
+  @keyframes landing-leaf-open {
+    from {
+      opacity: 0;
+      transform: perspective(1300px) rotateY(var(--leaf-angle));
+    }
+    45% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: perspective(1300px) rotateY(0);
+    }
+  }
+
+  .landing-faq-item {
+    border: 1px solid rgb(226 150 190 / 42%);
+    border-radius: 0.9rem;
+    /* Täckande, så att guldtråden inte syns igenom texten. */
+    background: linear-gradient(100deg, #3c1c44, #2d1537);
+    transition: border-color 200ms ease;
+  }
+
+  .landing-faq-item:hover,
+  .landing-faq-item[data-open] {
+    border-color: rgb(246 178 176 / 78%);
+  }
+
+  .landing-comic-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+    overflow: clip;
+    perspective: 1300px;
+    border-radius: 1.5rem;
+    box-shadow:
+      0 3px 0 color-mix(in srgb, var(--brand-purple) 20%, var(--card)),
+      0 6px 0 color-mix(in srgb, var(--brand-purple) 10%, var(--card));
+  }
+
+  .landing-comic-track,
+  .landing-comic-leaf {
+    grid-area: 1 / 1;
+    min-width: 0;
+    align-self: start;
+  }
+
+  /* Bladhörnet viker upp sig när man hovrar över samtalet, och går att klicka
+     på för att bläddra. Bara för mus: på pekskärm sveper man i stället. */
+  .landing-comic-corner {
+    z-index: 2;
+    display: none;
+    grid-area: 1 / 1;
+    place-self: end;
+    width: 4rem;
+    height: 4rem;
+    border-top-left-radius: 1rem;
+    background: linear-gradient(
+      to top left,
+      #25112e 49%,
+      #8f5c70 50%,
+      #f7dabb 60%,
+      #fff0d6 74%,
+      #d9a9a0
+    );
+    box-shadow: -0.3rem -0.3rem 0.8rem rgb(12 4 17 / 38%);
+    cursor: pointer;
+    scale: 0;
+    transform-origin: right bottom;
+    transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-comic-corner[data-direction="previous"] {
+    justify-self: start;
+    border-radius: 0 1rem 0 0;
+    background: linear-gradient(
+      to top right,
+      #25112e 49%,
+      #8f5c70 50%,
+      #f7dabb 60%,
+      #fff0d6 74%,
+      #d9a9a0
+    );
+    box-shadow: 0.3rem -0.3rem 0.8rem rgb(12 4 17 / 38%);
+    transform-origin: left bottom;
+  }
+
+  @media (hover: hover) {
+    .landing-comic-corner {
+      display: block;
+    }
+
+    .landing-comic-book:not([data-turning]):hover .landing-comic-corner {
+      scale: 1;
+    }
+
+    .landing-comic-book:not([data-turning]) .landing-comic-corner:hover {
+      scale: 1.35;
+    }
+  }
+
+  .landing-comic-paper {
+    border-radius: 1.5rem;
+  }
+
+  .landing-comic-leaf {
+    --turn-angle: -105deg;
+    --fold-angle: 112deg;
+    --fold-side: right;
+    --fold-highlight: 265deg;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    animation: landing-comic-turn 680ms cubic-bezier(0.37, 0, 0.3, 1) both;
+  }
+
+  .landing-comic-leaf[data-page-turn="previous"] {
+    --turn-angle: 105deg;
+    --fold-angle: -112deg;
+    --fold-side: left;
+    --fold-highlight: 95deg;
+    transform-origin: right center;
+  }
+
+  .landing-comic-front,
+  .landing-comic-back {
+    backface-visibility: hidden;
+  }
+
+  .landing-comic-front {
+    position: relative;
+  }
+
+  .landing-comic-front::after {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 19%;
+    background: linear-gradient(
+      var(--fold-highlight),
+      #a6717d,
+      #f7dabb 24%,
+      #fff0d6 63%,
+      #ce9c94
+    );
+    border-radius: 0 1.5rem 1.5rem 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 83%, 27% 45%);
+    content: "";
+    opacity: 0;
+    transform-origin: var(--fold-side) center;
+    animation: landing-comic-curl 680ms ease-out both;
+  }
+
+  .landing-comic-leaf[data-page-turn="previous"] .landing-comic-front::after {
+    inset: 0 auto 0 0;
+    border-radius: 1.5rem 0 0 1.5rem;
+    clip-path: polygon(0 0, 100% 0, 73% 45%, 40% 83%, 0 100%);
+  }
+
+  .landing-comic-back {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #d5afa5;
+    border-radius: 1.5rem;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 3px,
+        rgb(119 67 86 / 5%) 3px 4px
+      ),
+      linear-gradient(var(--fold-highlight), #9d6d86, #f8dec8 42%, #f5d6bf);
+    transform: rotateY(180deg);
+  }
+
+  @keyframes landing-comic-turn {
+    0% {
+      transform: translateZ(0) rotateY(0);
+    }
+    12% {
+      transform: translateZ(1px) rotateY(0);
+    }
+    100% {
+      transform: translateZ(0) rotateY(var(--turn-angle));
+    }
+  }
+
+  @keyframes landing-comic-curl {
+    0% {
+      opacity: 0;
+      transform: translateZ(1px) rotateY(var(--fold-angle)) scaleX(0.2);
+    }
+    35% {
+      opacity: 0.95;
+      transform: translateZ(1px) rotateY(28deg) scaleX(0.85);
+    }
+    72% {
+      opacity: 0.65;
+      transform: translateZ(1px) rotateY(0) scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateZ(1px) rotateY(0) scaleX(0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-comic-leaf {
+      display: none;
+    }
+  }
+
+  .landing-donate {
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 13%);
+    background:
+      radial-gradient(
+        circle at 18% 44%,
+        rgb(255 189 181 / 24%),
+        transparent 23%
+      ),
+      radial-gradient(
+        circle at 75% 0%,
+        rgb(181 104 188 / 24%),
+        transparent 38%
+      ),
+      linear-gradient(125deg, #25122f 0%, #3b1848 48%, #211127 100%);
+    box-shadow: 0 36px 80px -48px rgb(37 14 48 / 72%);
+  }
+
+  .landing-donate::before,
+  .landing-donate::after {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(
+      180deg,
+      rgb(185 102 172 / 32%),
+      rgb(65 29 82 / 22%)
+    );
+    content: "";
+    filter: blur(0.2px);
+    pointer-events: none;
+  }
+
+  .landing-donate::before {
+    bottom: -5rem;
+    left: -7%;
+    width: 61%;
+    height: 10rem;
+    transform: rotate(7deg);
+  }
+
+  .landing-donate::after {
+    right: -8%;
+    bottom: -6rem;
+    width: 56%;
+    height: 11rem;
+    transform: rotate(-8deg);
+  }
+
+  .landing-donate-halo {
+    position: absolute;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #ffd8b6 0%,
+      #d979a3 24%,
+      rgb(159 84 167 / 18%) 58%,
+      transparent 72%
+    );
+    filter: blur(0.15rem);
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-donate-heart {
+    position: relative;
+    border: 1px solid rgb(255 255 255 / 32%);
+    background: rgb(255 238 225 / 13%);
+    color: #ffe3c9;
+    box-shadow:
+      inset 0 0 30px rgb(255 255 255 / 9%),
+      0 0 48px rgb(255 179 158 / 28%);
+    backdrop-filter: blur(10px);
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .landing-donate:hover .landing-donate-halo {
+    transform: scale(1.1);
+  }
+
+  .landing-donate:hover .landing-donate-heart {
+    transform: translateY(-0.35rem) rotate(-4deg) scale(1.04);
+  }
+
+  .landing-donate-star {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: #ffe4a8;
+    clip-path: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+  }
+
+  .landing-donate-star-one {
+    top: 22%;
+    right: 24%;
+  }
+
+  .landing-donate-star-two {
+    bottom: 18%;
+    left: 19%;
+    transform: scale(0.65) rotate(18deg);
+  }
+
+  .landing-donate-button {
+    border-color: transparent;
+    background: linear-gradient(135deg, #f8b49f, #ed86aa);
+    color: #2f1635;
+    box-shadow: 0 16px 35px -18px rgb(249 164 161 / 75%);
+  }
+
+  .landing-donate-button:hover {
+    background: linear-gradient(135deg, #ffc4ae, #f29aba);
+  }
+
+  @keyframes landing-hero-arrive {
+    from {
+      opacity: 0;
+      transform: translate3d(2rem, 1.5rem, 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes landing-reveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 2.5rem, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .landing-reveal {
+      animation: landing-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 28%;
+    }
+
+    .landing-leaf {
+      animation: landing-leaf-open linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 32%;
+    }
   }
 
   .app-shell {
@@ -320,19 +1208,6 @@
     box-shadow: 0 8px 25px rgb(96 58 156 / 12%);
   }
 
-  .story-speech-bubble::after {
-    position: absolute;
-    bottom: -0.65rem;
-    left: 1.65rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    transform: rotate(45deg);
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    background: var(--bubble-surface);
-    content: "";
-  }
-
   .app-shell [data-slot="input"],
   .app-shell [data-slot="textarea"],
   .app-shell select {
@@ -371,6 +1246,41 @@
 
     .page-heading-aside {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-hero-art,
+    .landing-leaf,
+    .landing-reveal {
+      animation: none;
+    }
+
+    .landing-thread path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+
+    .landing-leaf:hover {
+      scale: none;
+      translate: none;
+    }
+
+    .landing-comic-corner,
+    .landing-hero-art img,
+    .landing-story-figure img,
+    .landing-step-icon,
+    .landing-donate-halo,
+    .landing-donate-heart {
+      transition-duration: 0.01ms;
+    }
+
+    .landing-step:hover .landing-step-icon {
+      transform: none;
+    }
+
+    .landing-story-figure:hover img {
+      transform: scale(var(--story-zoom));
     }
   }
 }
@@ -421,7 +1331,6 @@
   --heading-surface: #211f26;
   --heading-glow: #46304f;
   --heading-aside: rgb(78 64 107 / 75%);
-  --bubble-surface: var(--card);
   --info: #a5c7ea;
   --status-new: #a5c7ea;
   --status-new-bg: #293c50;
@@ -457,4 +1366,20 @@
   h6 {
     @apply font-heading;
   }
+}
+
+/* Marknadsytan har ett redaktionellt rubrikuttryck; appens gränssnitt behåller sin sans serif. */
+.landing-surface .font-heading,
+.landing-surface h1,
+.landing-surface h2,
+.landing-surface h3,
+.landing-surface h4,
+.landing-surface h5,
+.landing-surface h6 {
+  font-family: var(--font-landing-heading) !important;
+}
+
+/* Frågor och utfällbara rader läses som gränssnitt, inte som rubriker. */
+.landing-surface :is(h3, h4):has(> [data-slot="accordion-trigger"]) {
+  font-family: var(--font-inter), sans-serif !important;
 }

@@ -1,36 +1,46 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { SparklesIcon } from "lucide-react";
 
 import { PublicHeader } from "@/components/app/public-header";
 import { SiteFooter } from "@/components/app/site-footer";
 import { AdvisorDialogues } from "@/components/landing/advisor-dialogues";
 import { DonateCard } from "@/components/landing/donate-card";
 import { Faq } from "@/components/landing/faq";
-import { HeroSteps } from "@/components/landing/hero-steps";
+import { GoldenThread } from "@/components/landing/golden-thread";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import {
   LandingCallToAction,
   SignedOutCallToAction,
 } from "@/components/landing/landing-auth-links";
+import { landingFont } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
 
 export function Hero() {
   return (
-    <div className="landing-surface flex min-h-screen flex-col">
+    <div
+      className={cn(
+        landingFont.variable,
+        "landing-surface flex min-h-screen flex-col",
+      )}
+    >
       <PublicHeader />
 
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-5 pb-20 pt-14 sm:px-8 lg:pt-20">
-        <section className="grid items-center gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-          <div className="flex min-w-0 flex-col items-start gap-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
-              <SparklesIcon aria-hidden="true" className="size-4" />
+      <main className="relative isolate mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 pb-20 pt-4 sm:px-8 lg:gap-20 lg:pt-6">
+        <GoldenThread />
+        <section className="landing-hero relative grid min-h-[38rem] grid-cols-[minmax(0,1fr)] items-center gap-2 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+          <div className="relative z-10 flex min-w-0 flex-col items-start py-10 lg:py-14">
+            <p className="mb-4 text-sm font-medium text-[#f3b9a6]">
               Smartare jobbsökning, utan brus
             </p>
-            <h1 className="max-w-3xl font-heading text-5xl font-bold leading-[1.08] tracking-[-0.05em] text-balance sm:text-6xl lg:text-7xl">
-              Rätt jobb ska{" "}
-              <span className="text-brand-purple">hitta fram</span> till dig.
+            <h1 className="landing-title">
+              <span className="landing-title-line">Rätt jobb ska</span>
+              <span className="landing-title-line landing-title-accent">
+                hitta fram
+              </span>
+              <span className="landing-title-line">till dig.</span>
+              <TitleArrow />
             </h1>
-            <p className="max-w-xl text-lg leading-8 text-muted-foreground">
+            <p className="mb-7 mt-6 max-w-[28rem] text-base leading-[1.6] text-[#f0dfe6]">
               Skapa flera sökprofiler, hitta relevanta jobb och markera dem du
               sökt. Med din egen Gemini-nyckel kan du också analysera ditt CV
               och anpassa personliga brev.
@@ -38,54 +48,29 @@ export function Hero() {
             <Suspense fallback={<SignedOutCallToAction />}>
               <LandingCallToAction />
             </Suspense>
-            <HeroSteps />
           </div>
-          <div className="mx-auto min-w-0 w-full max-w-[500px]">
+          <div
+            data-thread="hero-art"
+            className="landing-hero-art relative mx-auto min-w-0 w-full max-w-[44rem] self-end lg:-mr-24 lg:ml-0 lg:max-w-none"
+          >
+            <span
+              className="landing-orbit landing-orbit-one"
+              aria-hidden="true"
+            />
+            <span
+              className="landing-orbit landing-orbit-two"
+              aria-hidden="true"
+            />
             <Image
-              src="/image/hero-jobbmatchning-illustration-blond.webp"
+              src="/image/hero-jobbmatchning-editorial.webp"
               alt=""
-              width={1218}
-              height={1292}
-              sizes="(min-width: 1280px) 500px, (min-width: 768px) 38vw, (min-width: 640px) 500px, 100vw"
-              className="h-auto w-full"
+              width={1375}
+              height={1144}
+              sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 640px) 680px, 100vw"
+              className="relative h-auto w-full drop-shadow-[0_35px_45px_rgba(12,4,18,0.38)]"
               preload
             />
           </div>
-        </section>
-
-        <section aria-labelledby="story-title" className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <h2
-              id="story-title"
-              className="font-heading text-3xl font-bold tracking-tight sm:text-4xl"
-            >
-              Gör jobbsökandet enklare
-            </h2>
-            <p className="max-w-3xl text-muted-foreground">
-              Jobbsamlaren hjälper dig att hitta jobb som passar dig och hålla
-              koll på vilka du har sökt.
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_25px_65px_-42px_rgba(70,36,125,0.4)]">
-            <Image
-              src="/image/jobbsokning-illustration.webp"
-              alt="Illustration av arbetssökande som kämpar med CV, höga krav och en lång trappa, samt ett otillräckligt rådgivningsmöte."
-              width={1672}
-              height={939}
-              sizes="(max-width: 1280px) 100vw, 1280px"
-              className="h-auto w-full"
-            />
-            <div className="story-speech-bubble absolute left-[43%] top-[6%] hidden max-w-[15rem] -rotate-3 rounded-[1.35rem] border border-brand-purple/15 bg-card/95 p-4 text-sm font-semibold leading-5 text-foreground shadow-lg lg:block">
-              <span className="mb-1 block text-xs font-medium text-brand-purple">
-                Rusta och matcha
-              </span>
-              ”Det är ju så fantastiskt! Du kan jobba på McDonald’s!”
-            </div>
-          </div>
-          <p className="rounded-2xl bg-card/85 p-4 text-sm font-medium shadow-sm lg:hidden">
-            Rusta och matcha: ”Det är ju så fantastiskt! Du kan jobba på
-            McDonald’s!”
-          </p>
         </section>
 
         <HowItWorks />
@@ -95,5 +80,46 @@ export function Hero() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+/** Pilen från "Rätt jobb ska", förbi "hitta fram" och ner till "dig." */
+function TitleArrow() {
+  return (
+    <svg
+      className="landing-title-arrow"
+      viewBox="0 0 260 220"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient
+          id="landing-arrow"
+          gradientUnits="userSpaceOnUse"
+          x1="240"
+          y1="10"
+          x2="20"
+          y2="200"
+        >
+          <stop offset="0" stopColor="#ffe6d6" />
+          <stop offset="0.45" stopColor="#f7a9a8" />
+          <stop offset="1" stopColor="#dd9bea" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M235 10C270 92 200 198 14 200C188 189 254 92 235 10Z"
+        fill="url(#landing-arrow)"
+        stroke="url(#landing-arrow)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M44 175C34 186 24 194 12 199C25 202 37 207 49 215"
+        stroke="url(#landing-arrow)"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

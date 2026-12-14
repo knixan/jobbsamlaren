@@ -101,22 +101,24 @@ export function Faq() {
       <div className="flex flex-col items-center gap-3 text-center">
         <CircleHelpIcon
           aria-hidden="true"
-          className="size-9 text-brand-purple"
+          className="size-9 stroke-[1.5] text-[#ffe9d6]"
         />
-        <h2
-          id="faq-title"
-          className="font-heading text-3xl font-bold uppercase tracking-tight text-brand-purple sm:text-4xl"
-        >
-          Vanliga frågor
+        <h2 id="faq-title" data-thread="faq-title" className="landing-heading">
+          <span className="landing-title-line landing-title-fade">
+            Vanliga frågor
+          </span>
         </h2>
       </div>
 
-      <div className="grid w-full items-start gap-4 md:grid-cols-2">
+      <div
+        data-thread="faq-list"
+        className="grid w-full items-start gap-3 md:grid-cols-2 md:gap-x-8"
+      >
         <FaqColumn questions={leftColumn} />
         <FaqColumn questions={rightColumn} />
       </div>
 
-      <p className="text-sm text-muted-foreground">
+      <p data-thread="faq-end" className="text-sm text-muted-foreground">
         Hittar du inte svaret? Mejla{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
@@ -131,13 +133,10 @@ export function Faq() {
 
 function FaqColumn({ questions }: { questions: Question[] }) {
   return (
-    <Accordion className="gap-4">
+    <Accordion className="gap-3">
       {questions.map(({ question, answer }) => (
-        <AccordionItem
-          key={question}
-          className="rounded-xl border border-border/70 bg-card px-5 shadow-sm not-last:border-b"
-        >
-          <AccordionTrigger className="items-center py-5 text-base font-semibold hover:no-underline">
+        <AccordionItem key={question} className="landing-faq-item px-5">
+          <AccordionTrigger className="min-h-12 items-center py-3 text-[0.9375rem] font-semibold hover:no-underline">
             {question}
           </AccordionTrigger>
           <AccordionContent className="pb-5 leading-7 text-muted-foreground">
