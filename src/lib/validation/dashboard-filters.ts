@@ -56,6 +56,14 @@ export function parseDashboardFilters(
   });
 }
 
+/** Värdet på `visa` som visar alla jobb i fliken, dock högst MAX_SHOWN. */
+export function showAllValue(total: number) {
+  return Math.min(
+    Math.max(Math.ceil(total / PAGE_SIZE) * PAGE_SIZE, PAGE_SIZE),
+    MAX_SHOWN,
+  );
+}
+
 /** Länk till dashboarden med filtren; tomma värden och standardvärden utelämnas. */
 export function dashboardHref(filters: Partial<DashboardFilters>) {
   const params = new URLSearchParams();

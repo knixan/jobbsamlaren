@@ -41,6 +41,7 @@ import {
   MAX_SHOWN,
   PAGE_SIZE,
   parseDashboardFilters,
+  showAllValue,
 } from "@/lib/validation/dashboard-filters";
 import { requireCurrentUser } from "@/lib/session";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -178,6 +179,14 @@ async function DashboardResults({
   // Byte av flik börjar om från första sidan.
   const hrefForTab = (status: StatusTab) =>
     dashboardHref({ ...filters, status, visa: undefined });
+  // Listan visar högst MAX_SHOWN jobb, så "alla" går bara att lova under det.
+  const canShowMore = matches.length < counts[tab] && query.visa < MAX_SHOWN;
+  const showAllHref = dashboardHref({
+    ...filters,
+    visa: showAllValue(counts[tab]),
+  });
+  const showAllLabel =
+    counts[tab] > MAX_SHOWN ? `Visa de första ${MAX_SHOWN}` : "Visa alla";
   const listFilters = {
     q: query.q,
     location: query.location,
@@ -260,10 +269,21 @@ async function DashboardResults({
       <StatusTabs active={tab} counts={counts} hrefFor={hrefForTab} />
 
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-foreground">
-          {counts[tab]} jobb
-          {matches.length < counts[tab] ? ` · visar ${matches.length}` : ""}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p className="text-sm font-semibold text-foreground">
+            {counts[tab]} jobb
+            {matches.length < counts[tab] ? ` · visar ${matches.length}` : ""}
+          </p>
+          {canShowMore ? (
+            <Link
+              href={showAllHref}
+              scroll={false}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              {showAllLabel}
+            </Link>
+          ) : null}
+        </div>
         {tab === "new" ? (
           <ClearMatchesButton
             // Ny profil: ångra-raden gäller den förra profilens rensning.
@@ -317,20 +337,26 @@ async function DashboardResults({
                 removed={removedTab}
               />
             ))}
-            {matches.length < counts[tab] && query.visa < MAX_SHOWN ? (
-              <Link
-                href={dashboardHref({
-                  ...filters,
-                  visa: query.visa + PAGE_SIZE,
-                })}
-                scroll={false}
-                className={buttonVariants({
-                  variant: "outline",
-                  className: "justify-self-center",
-                })}
-              >
-                Visa fler ({counts[tab] - matches.length} till)
-              </Link>
+            {canShowMore ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link
+                  href={dashboardHref({
+                    ...filters,
+                    visa: query.visa + PAGE_SIZE,
+                  })}
+                  scroll={false}
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  Visa fler ({counts[tab] - matches.length} till)
+                </Link>
+                <Link
+                  href={showAllHref}
+                  scroll={false}
+                  className={cn(buttonVariants({ variant: "outline" }))}
+                >
+                  {showAllLabel}
+                </Link>
+              </div>
             ) : null}
           </section>
         )}

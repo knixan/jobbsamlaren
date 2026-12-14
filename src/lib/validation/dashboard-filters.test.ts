@@ -5,6 +5,7 @@ import {
   MAX_SHOWN,
   PAGE_SIZE,
   parseDashboardFilters,
+  showAllValue,
 } from "@/lib/validation/dashboard-filters";
 
 describe("dashboardens filter", () => {
@@ -86,5 +87,16 @@ describe("dashboardens filter", () => {
       }),
     ).toBe("/dashboard?profile=p1&status=new");
     expect(dashboardHref({})).toBe("/dashboard");
+  });
+
+  it("visar alla jobb i fliken, men aldrig fler än taket", () => {
+    expect(showAllValue(302)).toBe(350);
+    expect(showAllValue(100)).toBe(100);
+    expect(showAllValue(0)).toBe(PAGE_SIZE);
+    expect(showAllValue(5000)).toBe(MAX_SHOWN);
+    // URL:en godtar värdet som länken skickar.
+    expect(
+      parseDashboardFilters({ visa: String(showAllValue(302)) }).visa,
+    ).toBe(350);
   });
 });
