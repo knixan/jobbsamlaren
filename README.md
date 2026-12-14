@@ -87,6 +87,11 @@ Sätt en status på varje jobb, så hamnar det under rätt flik:
   står det varför.
 - **Borttagna:** jobb du har tagit bort. Här kan du ta tillbaka dem.
 
+**Ändra flera på en gång:** bocka i rutan på de jobb du vill ändra, eller
+**"Markera alla"** ovanför listan. Sätt sedan status på dem eller ta bort dem. Finns
+det fler jobb i fliken än de som visas kan du markera dem också. Under Borttagna kan
+du ta tillbaka flera samtidigt.
+
 **"Rensa listan"** tar bort de jobb som syns under Nya. Intressanta, sökta och
 inte aktuella jobb ligger kvar. Ett borttaget jobb kommer inte tillbaka nästa
 gång du hämtar.

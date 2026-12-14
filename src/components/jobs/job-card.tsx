@@ -1,6 +1,7 @@
 import { BriefcaseBusinessIcon } from "lucide-react";
 
 import { JobCardMenu } from "@/components/jobs/job-card-menu";
+import { SelectJobCheckbox } from "@/components/jobs/job-selection";
 import { JobStatusSelect } from "@/components/jobs/job-status-select";
 import { OpenJobLink } from "@/components/jobs/open-job-link";
 import { RestoreMatchButton } from "@/components/jobs/restore-match-button";
@@ -62,6 +63,9 @@ export function JobCard({
     <Card>
       <CardHeader>
         <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-11 shrink-0 items-center">
+            <SelectJobCheckbox jobId={match.jobId} jobTitle={job.title} />
+          </span>
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
             <BriefcaseBusinessIcon aria-hidden="true" className="size-5" />
           </span>

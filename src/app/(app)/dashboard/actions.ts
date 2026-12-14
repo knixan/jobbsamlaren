@@ -5,12 +5,22 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { syncApplicationForProgress } from "@/data/job-applications";
-import { dashboardMatchesWhere, startOfDay } from "@/lib/dashboard-matches";
+import { setMatchesProgress } from "@/data/job-applications";
+import {
+  dashboardMatchesWhere,
+  selectedMatchesWhere,
+  startOfDay,
+} from "@/lib/dashboard-matches";
 import { clearableMatchesWhere } from "@/lib/job-status";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUserForMutation } from "@/lib/session";
-import { dashboardFiltersSchema } from "@/lib/validation/dashboard-filters";
+import {
+  jobSelectionSchema,
+  listFiltersSchema,
+  selectedProgressSchema,
+  type JobSelection,
+  type SelectedProgress,
+} from "@/lib/validation/job-selection";
 
 const progressSchema = z.object({
   jobId: z.string().cuid(),
@@ -29,14 +39,13 @@ export async function setJobProgressAction(formData: FormData) {
   const user = await requireCurrentUserForMutation();
   const { jobId, searchProfileId, progress } = parsed.data;
   // Sökta jobb följer med i samma transaktion, så att listorna alltid stämmer.
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.jobMatch.updateMany({
-      where: { jobId, searchProfileId, searchProfile: { userId: user.id } },
-      data: { progress },
-    });
-    if (count === 0) return;
-    await syncApplicationForProgress(tx, { userId: user.id, jobId, progress });
-  });
+  await prisma.$transaction((tx) =>
+    setMatchesProgress(tx, {
+      userId: user.id,
+      where: { jobId, searchProfileId },
+      progress,
+    }),
+  );
 
   revalidatePath("/dashboard");
   revalidatePath("/applications");
@@ -124,12 +133,7 @@ export async function restoreMatchAction(formData: FormData) {
 /** Sökprofilen och dashboardens filter (sök, plats, källa, arbetsform). */
 const listSchema = z.object({
   searchProfileId: z.string().cuid(),
-  filters: dashboardFiltersSchema.pick({
-    q: true,
-    location: true,
-    source: true,
-    workplace: true,
-  }),
+  filters: listFiltersSchema,
 });
 
 function parseList(formData: FormData) {
@@ -236,4 +240,88 @@ export async function restoreAllMatchesAction(formData: FormData) {
   });
 
   revalidatePath("/dashboard");
+}
+
+type SelectionError = { status: "error"; message: string };
+
+const SELECTION_ERROR: SelectionError = {
+  status: "error",
+  message: "Jobben kunde inte ändras. Ladda om sidan och försök igen.",
+};
+
+export type SelectionActionState =
+  { status: "success"; count: number } | SelectionError;
+
+/** Sätter samma status på alla markerade jobb. */
+export async function setSelectedProgressAction(
+  selection: JobSelection,
+  progress: SelectedProgress,
+): Promise<SelectionActionState> {
+  const parsed = jobSelectionSchema.safeParse(selection);
+  const parsedProgress = selectedProgressSchema.safeParse(progress);
+  if (!parsed.success || !parsedProgress.success) return SELECTION_ERROR;
+
+  const user = await requireCurrentUserForMutation();
+  const count = await prisma.$transaction((tx) =>
+    setMatchesProgress(tx, {
+      userId: user.id,
+      where: selectedMatchesWhere({
+        userId: user.id,
+        selection: parsed.data,
+        startOfToday: startOfDay(),
+      }),
+      progress: parsedProgress.data,
+    }),
+  );
+
+  revalidatePath("/dashboard");
+  revalidatePath("/applications");
+  return { status: "success", count };
+}
+
+/**
+ * Tar bort alla markerade jobb från listan. De får samma hiddenAt, så att det
+ * kan ångras med undoClearMatchesAction.
+ */
+export async function hideSelectedMatchesAction(
+  selection: JobSelection,
+): Promise<ClearMatchesActionState> {
+  const parsed = jobSelectionSchema.safeParse(selection);
+  // Jobben under Borttagna är redan borttagna.
+  if (!parsed.success || parsed.data.tab === "removed") return SELECTION_ERROR;
+
+  const user = await requireCurrentUserForMutation();
+  const hiddenAt = new Date();
+  const { count } = await prisma.jobMatch.updateMany({
+    where: selectedMatchesWhere({
+      userId: user.id,
+      selection: parsed.data,
+      startOfToday: startOfDay(),
+    }),
+    data: { hiddenAt },
+  });
+
+  revalidatePath("/dashboard");
+  return { status: "success", count, hiddenAt: hiddenAt.toISOString() };
+}
+
+/** Tar tillbaka alla markerade jobb under Borttagna. Statusen är som innan. */
+export async function restoreSelectedMatchesAction(
+  selection: JobSelection,
+): Promise<SelectionActionState> {
+  const parsed = jobSelectionSchema.safeParse(selection);
+  if (!parsed.success || parsed.data.tab !== "removed") return SELECTION_ERROR;
+
+  const user = await requireCurrentUserForMutation();
+  const { count } = await prisma.jobMatch.updateMany({
+    where: selectedMatchesWhere({
+      userId: user.id,
+      selection: parsed.data,
+      startOfToday: startOfDay(),
+    }),
+    data: { hiddenAt: null },
+  });
+
+  revalidatePath("/dashboard");
+  return { status: "success", count };
 }

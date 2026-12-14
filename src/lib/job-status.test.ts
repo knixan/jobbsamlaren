@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  bulkStatusOptions,
   jobStatusBadge,
   parseStatusTab,
   STATUS_TONE,
@@ -97,5 +98,18 @@ describe("statusfärger", () => {
     });
     expect(jobStatusBadge("APPLIED")?.label).toBe("Sökt");
     expect(jobStatusBadge("DISMISSED")?.label).toBe("Inte aktuellt");
+  });
+});
+
+describe("statusar för markerade jobb", () => {
+  const values = (tab: Parameters<typeof bulkStatusOptions>[0]) =>
+    bulkStatusOptions(tab).map((option) => option.value);
+
+  it("utelämnar den status som jobben i fliken redan har", () => {
+    expect(values("new")).toEqual(["INTERESTED", "APPLIED", "DISMISSED"]);
+    expect(values("excluded")).toEqual(["INTERESTED", "APPLIED", "DISMISSED"]);
+    expect(values("interested")).toEqual(["UNREAD", "APPLIED", "DISMISSED"]);
+    expect(values("applied")).toEqual(["UNREAD", "INTERESTED", "DISMISSED"]);
+    expect(values("dismissed")).toEqual(["UNREAD", "INTERESTED", "APPLIED"]);
   });
 });

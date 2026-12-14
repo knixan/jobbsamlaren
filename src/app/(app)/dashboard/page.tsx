@@ -11,6 +11,10 @@ import { EmptyJobList } from "@/components/jobs/empty-job-list";
 import { GettingStarted } from "@/components/jobs/getting-started";
 import { JobCard } from "@/components/jobs/job-card";
 import { JobFilters } from "@/components/jobs/job-filters";
+import {
+  JobSelectionBar,
+  JobSelectionProvider,
+} from "@/components/jobs/job-selection";
 import { RestoreAllButton } from "@/components/jobs/restore-all-button";
 import { StatusTabs } from "@/components/jobs/status-tabs";
 import { SyncProfileButton } from "@/components/jobs/sync-profile-button";
@@ -276,45 +280,61 @@ async function DashboardResults({
         ) : null}
       </div>
 
-      {matches.length === 0 ? (
-        <EmptyJobList
+      <JobSelectionProvider
+        // Ny flik, profil eller nya filter: urvalet börjar om.
+        key={JSON.stringify([selectedProfile.id, tab, listFilters])}
+        visibleIds={matches.map((match) => match.jobId)}
+      >
+        <JobSelectionBar
+          searchProfileId={selectedProfile.id}
           tab={tab}
-          newReason={newTabEmptyReason({
-            lastSyncedAt: selectedProfile.lastSyncedAt,
-            filters: listFilters,
-          })}
-          editProfileHref={`/profiles/${selectedProfile.id}`}
-          removedCount={removedCount}
-          removedHref={hrefForTab("removed")}
+          total={counts[tab]}
+          filters={listFilters}
         />
-      ) : (
-        <section
-          className="grid gap-3"
-          aria-label={`Jobb för ${selectedProfile.name}`}
-        >
-          {matches.map((match) => (
-            <JobCard
-              key={match.jobId}
-              match={match}
-              startOfToday={startOfToday}
-              aiRequirements={requirements}
-              removed={removedTab}
-            />
-          ))}
-          {matches.length < counts[tab] && query.visa < MAX_SHOWN ? (
-            <Link
-              href={dashboardHref({ ...filters, visa: query.visa + PAGE_SIZE })}
-              scroll={false}
-              className={buttonVariants({
-                variant: "outline",
-                className: "justify-self-center",
-              })}
-            >
-              Visa fler ({counts[tab] - matches.length} till)
-            </Link>
-          ) : null}
-        </section>
-      )}
+
+        {matches.length === 0 ? (
+          <EmptyJobList
+            tab={tab}
+            newReason={newTabEmptyReason({
+              lastSyncedAt: selectedProfile.lastSyncedAt,
+              filters: listFilters,
+            })}
+            editProfileHref={`/profiles/${selectedProfile.id}`}
+            removedCount={removedCount}
+            removedHref={hrefForTab("removed")}
+          />
+        ) : (
+          <section
+            className="grid gap-3"
+            aria-label={`Jobb för ${selectedProfile.name}`}
+          >
+            {matches.map((match) => (
+              <JobCard
+                key={match.jobId}
+                match={match}
+                startOfToday={startOfToday}
+                aiRequirements={requirements}
+                removed={removedTab}
+              />
+            ))}
+            {matches.length < counts[tab] && query.visa < MAX_SHOWN ? (
+              <Link
+                href={dashboardHref({
+                  ...filters,
+                  visa: query.visa + PAGE_SIZE,
+                })}
+                scroll={false}
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "justify-self-center",
+                })}
+              >
+                Visa fler ({counts[tab] - matches.length} till)
+              </Link>
+            ) : null}
+          </section>
+        )}
+      </JobSelectionProvider>
     </div>
   );
 }

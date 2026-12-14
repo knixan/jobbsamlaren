@@ -3,65 +3,85 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { JobProgressValue } from "@/lib/job-status";
 
-type SyncOptions = {
+type SetMatchesProgressOptions = {
   userId: string;
-  jobId: string;
+  /** Vilka av användarens matchningar som ändras, i en sökprofil. */
+  where: Prisma.JobMatchWhereInput;
   progress: JobProgressValue;
   now?: Date;
 };
 
 /**
- * Håller Sökta jobb i takt med statusväljaren. Anropas i samma transaktion
- * som matchningen uppdateras, efter uppdateringen.
+ * Sätter status på en eller flera matchningar och håller Sökta jobb i takt.
+ * Anropas i en transaktion, så att listorna alltid stämmer.
  *
- * - Sökt: skapar en ansökan med annonsens uppgifter. Finns den redan ändras
- *   inget, så att ett datum som användaren rättat inte skrivs över.
- * - Annan status: tar bort ansökan från appen, om ingen annan av användarens
- *   sökprofiler fortfarande har annonsen som Sökt.
+ * - Sökt: skapar ansökningar med annonsernas uppgifter. Finns en redan ändras
+ *   den inte, så att ett datum som användaren rättat inte skrivs över.
+ * - Annan status: tar bort ansökan från appen för jobb som var Sökt, om ingen
+ *   annan av användarens sökprofiler fortfarande har annonsen som Sökt. Var
+ *   jobbet inte Sökt rörs inget: ansökan kan komma från en raderad profil.
  *
- * Gör inget om användaren inte har någon matchning till annonsen, så att en
- * ansökan aldrig skapas för någon annans jobb.
+ * Ändrar bara användarens egna matchningar. Returnerar hur många som ändrades.
  */
-export async function syncApplicationForProgress(
+export async function setMatchesProgress(
   tx: Prisma.TransactionClient,
-  { userId, jobId, progress, now = new Date() }: SyncOptions,
-) {
-  const owned = { jobId, searchProfile: { userId } };
+  { userId, where, progress, now = new Date() }: SetMatchesProgressOptions,
+): Promise<number> {
+  const owned = { searchProfile: { userId } };
+
+  const matches = await tx.jobMatch.findMany({
+    where: { AND: [where, owned] },
+    select: {
+      jobId: true,
+      progress: true,
+      job: {
+        select: { title: true, company: true, location: true, url: true },
+      },
+    },
+  });
+  if (matches.length === 0) return 0;
+
+  const { count } = await tx.jobMatch.updateMany({
+    where: {
+      AND: [where, owned, { jobId: { in: matches.map((m) => m.jobId) } }],
+    },
+    data: { progress },
+  });
 
   if (progress === "APPLIED") {
-    const match = await tx.jobMatch.findFirst({
-      where: { ...owned, progress: "APPLIED" },
-      select: {
-        job: {
-          select: { title: true, company: true, location: true, url: true },
-        },
-      },
-    });
-    if (!match) return;
-
-    await tx.jobApplication.upsert({
-      where: { userId_jobId: { userId, jobId } },
-      create: {
+    await tx.jobApplication.createMany({
+      data: matches.map(({ jobId, job }) => ({
         userId,
         jobId,
         fromApp: true,
-        title: match.job.title,
-        company: match.job.company,
-        location: match.job.location,
-        url: match.job.url,
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        url: job.url,
         appliedAt: now,
-      },
-      update: {},
+      })),
+      skipDuplicates: true,
     });
-    return;
+    return count;
   }
 
-  const stillApplied = await tx.jobMatch.count({
-    where: { ...owned, progress: "APPLIED" },
+  const wasApplied = matches
+    .filter((match) => match.progress === "APPLIED")
+    .map((match) => match.jobId);
+  if (wasApplied.length === 0) return count;
+
+  const stillApplied = await tx.jobMatch.findMany({
+    where: { ...owned, jobId: { in: wasApplied }, progress: "APPLIED" },
+    select: { jobId: true },
   });
-  if (stillApplied > 0) return;
+  const keep = new Set(stillApplied.map((match) => match.jobId));
 
   await tx.jobApplication.deleteMany({
-    where: { userId, jobId, fromApp: true },
+    where: {
+      userId,
+      jobId: { in: wasApplied.filter((jobId) => !keep.has(jobId)) },
+      fromApp: true,
+    },
   });
+  return count;
 }

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   updateMany: vi.fn(),
   deleteMany: vi.fn(),
-  syncApplication: vi.fn(),
+  setMatchesProgress: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -19,7 +19,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 vi.mock("@/data/job-applications", () => ({
-  syncApplicationForProgress: mocks.syncApplication,
+  setMatchesProgress: mocks.setMatchesProgress,
 }));
 
 import {
@@ -205,32 +205,16 @@ describe("ta bort och rensa jobb", () => {
     expect(mocks.updateMany).not.toHaveBeenCalled();
   });
 
-  it("sätter användarens status på egen matchning", async () => {
-    mocks.updateMany.mockResolvedValue({ count: 1 });
-
+  it("sätter användarens status på den valda matchningen", async () => {
     await setJobProgressAction(
       formData({ jobId, searchProfileId, progress: "DISMISSED" }),
     );
 
-    expect(mocks.updateMany).toHaveBeenCalledWith({
-      where: { jobId, searchProfileId, searchProfile: { userId: "user-1" } },
-      data: { progress: "DISMISSED" },
-    });
-    expect(mocks.syncApplication).toHaveBeenCalledWith(expect.anything(), {
+    expect(mocks.setMatchesProgress).toHaveBeenCalledWith(expect.anything(), {
       userId: "user-1",
-      jobId,
+      where: { jobId, searchProfileId },
       progress: "DISMISSED",
     });
-  });
-
-  it("rör inte Sökta jobb när matchningen inte är användarens", async () => {
-    mocks.updateMany.mockResolvedValue({ count: 0 });
-
-    await setJobProgressAction(
-      formData({ jobId, searchProfileId, progress: "APPLIED" }),
-    );
-
-    expect(mocks.syncApplication).not.toHaveBeenCalled();
   });
 
   it("vägrar en okänd status", async () => {
@@ -238,7 +222,7 @@ describe("ta bort och rensa jobb", () => {
       formData({ jobId, searchProfileId, progress: "STARRED" }),
     );
 
-    expect(mocks.updateMany).not.toHaveBeenCalled();
+    expect(mocks.setMatchesProgress).not.toHaveBeenCalled();
   });
 
   it("markerar bara nya jobb som lästa när annonsen öppnas", async () => {

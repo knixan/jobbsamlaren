@@ -1,5 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { statusTabWhere } from "@/lib/job-status";
 import type { DashboardFilters } from "@/lib/validation/dashboard-filters";
+import type { JobSelection } from "@/lib/validation/job-selection";
 
 type DashboardMatchesOptions = {
   userId: string;
@@ -68,6 +70,42 @@ export function dashboardMatchesWhere({
         : []),
     ],
   };
+}
+
+/**
+ * Jobben som användaren har markerat i listan. Flikens villkor gäller även när
+ * enskilda jobb är markerade, så att ett jobb som hunnit byta flik (t.ex. blivit
+ * Sökt i ett annat fönster) inte ändras av en gammal sida.
+ */
+export function selectedMatchesWhere({
+  userId,
+  selection,
+  startOfToday,
+}: {
+  userId: string;
+  selection: JobSelection;
+  startOfToday: Date;
+}): Prisma.JobMatchWhereInput {
+  const { searchProfileId, tab } = selection;
+  const removed = tab === "removed";
+
+  const inList =
+    selection.mode === "all"
+      ? dashboardMatchesWhere({
+          userId,
+          searchProfileId,
+          filters: selection.filters,
+          startOfToday,
+          removed,
+        })
+      : {
+          searchProfileId,
+          searchProfile: { userId },
+          hiddenAt: removed ? { not: null } : null,
+          jobId: { in: selection.jobIds },
+        };
+
+  return { AND: [inList, statusTabWhere(tab)] };
 }
 
 /** Varför fliken Nya är tom, så att tomläget kan säga rätt sak. */

@@ -81,6 +81,17 @@ export function statusTabOf(match: {
 }
 
 /**
+ * Statusarna man kan sätta på markerade jobb i en flik. Flikens egen status
+ * saknas, eftersom jobben redan har den.
+ */
+export function bulkStatusOptions(tab: StatusTab) {
+  return JOB_STATUS_OPTIONS.filter(({ value }) => {
+    if (value === "UNREAD") return tab !== "new" && tab !== "excluded";
+    return statusTabOf({ progress: value, filterExcluded: false }) !== tab;
+  });
+}
+
+/**
  * Jobb som Rensa listan döljer: de under Nya. Intressanta, sökta, inte
  * aktuella och filterexkluderade jobb ligger kvar.
  */
