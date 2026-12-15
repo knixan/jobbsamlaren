@@ -43,10 +43,9 @@ const aiFeatures = [
 const sourceGroups = [
   { title: "Jobbsidor", names: ["Platsbanken", "ITjobb.se"] },
   {
-    title: "Företag via Teamtailor",
-    names: TEAMTAILOR_SITES.map(({ name }) => name),
+    title: "Konsult- och bemanningsföretag",
+    names: [...TEAMTAILOR_SITES.map(({ name }) => name), ...CAREERGRAIN_BRANDS],
   },
-  { title: "Företag via Careergrain", names: CAREERGRAIN_BRANDS },
   { title: "Kommuner", names: COVERED_MUNICIPALITIES },
   { title: "Regioner", names: COVERED_REGIONS },
 ];
@@ -54,7 +53,7 @@ const sourceGroups = [
 const mainSourceCategories = [
   "Platsbanken",
   "ITjobb.se",
-  "Teamtailor-företag",
+  "Konsult- och bemanningsföretag",
   "Sogeti och Capgemini",
   "Kommuner och regioner",
 ];

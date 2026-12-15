@@ -171,7 +171,7 @@ describe("Teamtailor-bläddring", () => {
     ]);
   });
 
-  it("når jobb längre bak än sida fem, som hos Uniflex och Vardaga", async () => {
+  it("når jobb längre bak än sida fem, som hos Uniflex", async () => {
     const pages = Array.from({ length: 10 }, (_, index) =>
       job(index + 1, "Ekonomiassistent · Malmö"),
     );
@@ -186,18 +186,18 @@ describe("Teamtailor-bläddring", () => {
     expect(hits).toHaveLength(1);
   });
 
-  it("läser orten under länken, där Vardaga och Skill visar den", async () => {
+  it("läser orten under länken, där Skill visar den", async () => {
     const card = (id: number, title: string, location: string) =>
-      `<li><div><a href="https://vardaga.teamtailor.com/jobs/${id}-jobb"><span></span> ${title} </a>` +
-      `<div class="text-md mt-4"><span>Omsorgspersonal</span> <span>&middot;</span> <span>${location}</span></div></div></li>`;
+      `<li><div><a href="https://jobb.skill.se/jobs/${id}-jobb"><span></span> ${title} </a>` +
+      `<div class="text-md mt-4"><span>Ekonomi</span> <span>&middot;</span> <span>${location}</span></div></div></li>`;
     mockPages([
-      card(1, "Undersköterska till Vardaga i Hägersten", "Stockholms län") +
-        card(2, "Undersköterska till Villa Tule", "Skåne län"),
+      card(1, "Redovisningsekonom till kund i Solna", "Stockholms län") +
+        card(2, "Redovisningsekonom till kund i Lund", "Skåne län"),
     ]);
-    const vardaga = TEAMTAILOR_SITES.find((site) => site.slug === "vardaga")!;
+    const skill = TEAMTAILOR_SITES.find((site) => site.slug === "skill")!;
 
-    const { hits } = await searchTeamtailorSite(vardaga, {
-      keywords: ["Undersköterska"],
+    const { hits } = await searchTeamtailorSite(skill, {
+      keywords: ["Redovisningsekonom"],
       locations: ["Stockholm"],
     });
 

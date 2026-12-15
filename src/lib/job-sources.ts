@@ -24,8 +24,8 @@ export const JOB_SOURCE_OPTIONS = [
   {
     slug: "teamtailor",
     // Bara de fasta bolagen i TEAMTAILOR_SITES, inte alla Teamtailor-sidor.
-    label: "Företag (Teamtailor)",
-    name: "Företag (Teamtailor)",
+    label: "Konsult- och bemanningsföretag",
+    name: "Konsult- och bemanningsföretag",
     baseUrl: "https://www.teamtailor.com",
     kind: "SCRAPER",
   },

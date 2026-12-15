@@ -30,7 +30,6 @@ export const TEAMTAILOR_SITES = [
     name: "Thalamus IT",
     baseUrl: "https://jobb.thalamusit.se",
   },
-  { slug: "zendr", name: "Zendr", baseUrl: "https://career.zendr.se" },
   { slug: "planima", name: "Planima", baseUrl: "https://jobb.planima.se" },
   { slug: "avaron", name: "Avaron", baseUrl: "https://jobs.avaron.se" },
   // Poolias egen sida poolia.se/lediga-jobb hämtar annonserna härifrån.
@@ -46,12 +45,6 @@ export const TEAMTAILOR_SITES = [
   { slug: "jurek", name: "Jurek", baseUrl: "https://jobb.jurek.se" },
   { slug: "hero", name: "Hero", baseUrl: "https://career.hero.se" },
   { slug: "prevas", name: "Prevas", baseUrl: "https://prevas.teamtailor.com" },
-  { slug: "oatly", name: "Oatly", baseUrl: "https://careers.oatly.com" },
-  {
-    slug: "vardaga",
-    name: "Vardaga",
-    baseUrl: "https://vardaga.teamtailor.com",
-  },
 ] as const;
 
 export const teamtailorHitSchema = z.object({
@@ -122,7 +115,7 @@ export async function searchTeamtailorSite(
   return { hits };
 }
 
-/** 20 jobb per sida. Uniflex och Vardaga har runt tio sidor. */
+/** 20 jobb per sida. Uniflex har runt tio sidor. */
 const MAX_LIST_PAGES = 15;
 
 /**
@@ -191,7 +184,7 @@ async function findMatchingJobUrls(
 
 /**
  * Länkens text och det som följer fram till nästa jobblänk. Vissa sajter
- * (Ants, Jurek) har orten i länken, andra (Vardaga, Skill) i en rad under.
+ * (Ants, Jurek) har orten i länken, andra (Skill) i en rad under.
  * Det som följer länken begränsas så att sista kortet inte tar med
  * sidfoten. Länken själv tas alltid med hel, den kan vara lång.
  */

@@ -215,23 +215,20 @@ Vid rotation:
 Varje sökprofil väljer vilka källor den ska söka i. Appen hämtar annonser från
 följande sidor och företag:
 
-| Källa                     | Vad som hämtas                                                                | Hur                      |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------ |
-| **Platsbanken**           | Arbetsförmedlingens annonser från hela Sverige                                | Öppet API (JobTech)      |
-| **ITjobb.se**             | IT-jobb, sökta efter profilens kategori och plats                             | Scraper                  |
-| **Teamtailor**            | Karriärsidorna hos 17 företag, mest konsult- och rekryteringsbolag (se nedan) | Scraper (HTML + JSON-LD) |
-| **Sogeti / Capgemini**    | Lediga jobb hos Sogeti och Capgemini                                          | Careergrains jobb-API    |
-| **Kommuner och regioner** | Lediga jobb hos 30 kommuner och 13 regioner (se nedan)                        | Scraper + Varbis RSS     |
+| Källa                              | Vad som hämtas                                                 | Hur                      |
+| ---------------------------------- | -------------------------------------------------------------- | ------------------------ |
+| **Platsbanken**                    | Arbetsförmedlingens annonser från hela Sverige                 | Öppet API (JobTech)      |
+| **ITjobb.se**                      | IT-jobb, sökta efter profilens kategori och plats              | Scraper                  |
+| **Konsult- och bemanningsföretag** | Karriärsidorna hos 14 bolag som använder Teamtailor (se nedan) | Scraper (HTML + JSON-LD) |
+| **Sogeti / Capgemini**             | Lediga jobb hos Sogeti och Capgemini                           | Careergrains jobb-API    |
+| **Kommuner och regioner**          | Lediga jobb hos 30 kommuner och 13 regioner (se nedan)         | Scraper + Varbis RSS     |
 
-Teamtailor-bolagen som ingår:
-
-- **Konsult och rekrytering:** Job Solution, Nexer Tech Talent, Nexer Recruit,
-  Ants, Amendo, Thalamus IT, Zendr, Planima, Avaron, Poolia, Skill, Uniflex,
-  Jurek, Hero och Prevas
-- **Andra arbetsgivare:** Oatly och Vardaga
+Konsult- och bemanningsföretagen som ingår: Job Solution, Nexer Tech Talent,
+Nexer Recruit, Ants, Amendo, Thalamus IT, Planima, Avaron, Poolia, Skill,
+Uniflex, Jurek, Hero och Prevas. Alla har sina jobbsidor hos Teamtailor.
 
 Appen söker bara hos de här bolagen, inte på alla Teamtailor-sidor. En profil
-som väljer Teamtailor får alla 17 – enskilda bolag går inte att välja.
+som väljer källan får alla 14 – enskilda bolag går inte att välja.
 
 Kommunerna och regionerna som ingår:
 
