@@ -7,3 +7,7 @@
 
 # Falsk Gemini-nyckel i testet för spärren när nyckeln sparas, inte en riktig hemlighet.
 47361a877722f7e0499c90ed1a9f612ab1496db2:src/app/(app)/settings/actions.test.ts:generic-api-key:132
+
+# Påhittat testlösenord i testet för radering av konto, inte en riktig hemlighet.
+# Raden skrevs om till en konstant i commiten efter.
+7dff994c9ec6b3847c8cf91f16b48e4b4b881cc6:src/app/(app)/settings/actions.test.ts:generic-api-key:171

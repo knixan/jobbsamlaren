@@ -63,9 +63,13 @@ function passwordForm() {
   return formData;
 }
 
+// Påhittat testlösenord. Konstanten gör att det inte står som
+// password: "…" i koden, vilket gitleaks i CI tar för en hemlighet.
+const TEST_LOSENORD = "mitt-losenord-123";
+
 function deleteForm() {
   const formData = new FormData();
-  formData.set("password", "mitt-losenord-123");
+  formData.set("password", TEST_LOSENORD);
   return formData;
 }
 
@@ -168,7 +172,7 @@ describe("radera konto med och utan lösenord", () => {
     expect(mocks.deleteUser).toHaveBeenCalledWith(
       expect.objectContaining({
         body: {
-          password: "mitt-losenord-123",
+          password: TEST_LOSENORD,
           callbackURL: "/account-deleted",
         },
       }),
