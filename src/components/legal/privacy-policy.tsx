@@ -7,7 +7,7 @@ export function PrivacyPolicy() {
   return (
     <LegalDocument
       title="Integritetspolicy"
-      updated="8 december 2026"
+      updated="21 december 2026"
       intro={
         <p>
           Här står vilka personuppgifter Jobbsamlaren behandlar, varför, hur
@@ -29,6 +29,13 @@ export function PrivacyPolicy() {
           <li>
             <strong>Konto:</strong> namn, e-postadress och lösenord i hashad
             form, som vi aldrig kan läsa. För att ge dig tjänsten (avtal).
+          </li>
+          <li>
+            <strong>Inloggning med Google, Facebook eller LinkedIn:</strong> om
+            du väljer det får vi ditt namn, din e-postadress och ett id för ditt
+            konto hos tjänsten. Vi sparar ingen profilbild. Tjänstens
+            inloggningsnycklar sparas krypterade och används inte till något
+            annat. För att ge dig tjänsten (avtal).
           </li>
           <li>
             <strong>Det du själv fyller i:</strong> sökprofiler, Om mig och
@@ -96,6 +103,13 @@ export function PrivacyPolicy() {
           </li>
         </ul>
         <p>
+          Loggar du in med <strong>Google</strong>, <strong>Facebook</strong>{" "}
+          (Meta) eller <strong>LinkedIn</strong> ser tjänsten att du loggat in
+          på Jobbsamlaren. De är själva ansvariga för det, och deras egna
+          integritetspolicyer gäller. Vi skickar inga uppgifter om dina jobb
+          eller sökprofiler till dem.
+        </p>
+        <p>
           Vissa leverantörer finns i USA. Överföringen sker med stöd av EU–US
           Data Privacy Framework eller EU-kommissionens standardavtalsklausuler.
         </p>
@@ -143,9 +157,11 @@ export function PrivacyPolicy() {
 
       <LegalSection title="Cookies">
         <p>
-          Vi använder bara en nödvändig cookie som håller dig inloggad. Ditt val
-          av ljust eller mörkt läge sparas i webbläsaren. Inget används för
-          analys, spårning eller reklam.
+          Vi använder bara en nödvändig cookie som håller dig inloggad. När du
+          loggar in med Google, Facebook eller LinkedIn sätts också en cookie i
+          några minuter som skyddar inloggningen mot förfalskning. Ditt val av
+          ljust eller mörkt läge sparas i webbläsaren. Inget används för analys,
+          spårning eller reklam.
         </p>
       </LegalSection>
 

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   saveGeminiCredential: vi.fn(),
   validateGeminiApiKey: vi.fn(),
+  getLoginMethods: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -29,6 +30,9 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/env", () => ({ isEmailConfigured: () => false }));
 vi.mock("@/lib/session", () => ({
   requireCurrentUserForMutation: mocks.requireUser,
+}));
+vi.mock("@/data/login-methods", () => ({
+  getLoginMethods: mocks.getLoginMethods,
 }));
 vi.mock("@/data/user-rate-limit", () => ({
   consumeUserRateLimit: mocks.consumeUserRateLimit,
@@ -70,6 +74,10 @@ describe("spärr mot lösenordsgissning i inställningarna", () => {
     vi.clearAllMocks();
     mocks.requireUser.mockResolvedValue({ id: "anvandare-1" });
     mocks.consumeUserRateLimit.mockResolvedValue({ status: "ok" });
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: true,
+      providers: [],
+    });
   });
 
   it("räknar lösenordsbytet per användare med better-auths regel", async () => {
@@ -123,6 +131,93 @@ describe("spärr mot lösenordsgissning i inställningarna", () => {
     await changePasswordAction(idle, formData);
 
     expect(mocks.consumeUserRateLimit).not.toHaveBeenCalled();
+  });
+});
+
+describe("radera konto med och utan lösenord", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.requireUser.mockResolvedValue({ id: "anvandare-1" });
+    mocks.consumeUserRateLimit.mockResolvedValue({ status: "ok" });
+  });
+
+  it("kräver lösenordet när kontot har ett, även om formuläret saknar fältet", async () => {
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: true,
+      providers: ["google"],
+    });
+
+    const result = await deleteAccountAction(idle, new FormData());
+
+    expect(mocks.getLoginMethods).toHaveBeenCalledWith("anvandare-1");
+    expect(result).toEqual({
+      status: "error",
+      message: "Ange ditt lösenord för att radera kontot.",
+    });
+    expect(mocks.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("skickar lösenordet till better-auth när kontot har ett", async () => {
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: true,
+      providers: [],
+    });
+
+    await deleteAccountAction(idle, deleteForm());
+
+    expect(mocks.deleteUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: {
+          password: "mitt-losenord-123",
+          callbackURL: "/account-deleted",
+        },
+      }),
+    );
+    expect(mocks.redirect).toHaveBeenCalledWith("/account-deleted");
+  });
+
+  it("raderar ett Google-konto utan lösenord", async () => {
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: false,
+      providers: ["google"],
+    });
+
+    await deleteAccountAction(idle, new FormData());
+
+    expect(mocks.deleteUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { callbackURL: "/account-deleted" },
+      }),
+    );
+    expect(mocks.redirect).toHaveBeenCalledWith("/account-deleted");
+  });
+
+  it("skickar inte vidare ett lösenord för ett konto utan lösenord", async () => {
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: false,
+      providers: ["linkedin"],
+    });
+
+    await deleteAccountAction(idle, deleteForm());
+
+    expect(mocks.deleteUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { callbackURL: "/account-deleted" },
+      }),
+    );
+  });
+
+  it("ber om ny inloggning när better-auth säger att sessionen är för gammal", async () => {
+    mocks.getLoginMethods.mockResolvedValue({
+      hasPassword: false,
+      providers: ["facebook"],
+    });
+    mocks.deleteUser.mockRejectedValue(new Error("SESSION_EXPIRED"));
+
+    const result = await deleteAccountAction(idle, new FormData());
+
+    expect(result.status).toBe("error");
+    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 });
 

@@ -24,8 +24,15 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+/**
+ * Lösenordet är valfritt här: konton som bara loggar in med Google, Facebook
+ * eller LinkedIn har inget. Servern kräver det när kontot har ett lösenord.
+ */
 export const deleteAccountSchema = z.object({
-  password: existingPassword("Ange ditt lösenord för att radera kontot."),
+  password: z.preprocess(
+    (value) => (value === null || value === "" ? undefined : value),
+    existingPassword("Ange ditt lösenord för att radera kontot.").optional(),
+  ),
 });
 
 export const forgotPasswordSchema = z.object({

@@ -32,7 +32,14 @@ import { Spinner } from "@/components/ui/spinner";
 
 const initialState: AccountActionState = { status: "idle", message: "" };
 
-export function DeleteAccountForm() {
+type DeleteAccountFormProps = {
+  /** Kontot har ett lösenord som ska anges. Servern kontrollerar det igen. */
+  requiresPassword: boolean;
+};
+
+export function DeleteAccountForm({
+  requiresPassword,
+}: DeleteAccountFormProps) {
   const [state, formAction, actionPending] = useActionState(
     deleteAccountAction,
     initialState,
@@ -84,25 +91,29 @@ export function DeleteAccountForm() {
               <DialogHeader>
                 <DialogTitle>Radera kontot permanent?</DialogTitle>
                 <DialogDescription>
-                  All din data tas bort och kan inte återställas. Ange ditt
-                  lösenord för att bekräfta.
+                  All din data tas bort och kan inte återställas.{" "}
+                  {requiresPassword
+                    ? "Ange ditt lösenord för att bekräfta."
+                    : "Bekräfta med knappen nedan."}
                 </DialogDescription>
               </DialogHeader>
 
               <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="deleteAccountPassword">
-                    Lösenord
-                  </FieldLabel>
-                  <PasswordInput
-                    id="deleteAccountPassword"
-                    name="password"
-                    autoComplete="current-password"
-                    maxLength={128}
-                    required
-                    disabled={pending}
-                  />
-                </Field>
+                {requiresPassword ? (
+                  <Field>
+                    <FieldLabel htmlFor="deleteAccountPassword">
+                      Lösenord
+                    </FieldLabel>
+                    <PasswordInput
+                      id="deleteAccountPassword"
+                      name="password"
+                      autoComplete="current-password"
+                      maxLength={128}
+                      required
+                      disabled={pending}
+                    />
+                  </Field>
+                ) : null}
 
                 {state.status === "error" ? (
                   <Alert variant="destructive">

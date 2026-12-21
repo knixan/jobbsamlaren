@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { authErrorMessage } from "@/lib/auth-errors";
+import { authErrorMessage, socialErrorMessage } from "@/lib/auth-errors";
 
 describe("svenska felmeddelanden vid inloggning", () => {
   it("översätter fel e-post eller lösenord", () => {
@@ -67,5 +67,39 @@ describe("svenska felmeddelanden vid inloggning", () => {
     expect(authErrorMessage({}, "delete-account")).toBe(
       "Kontot kunde inte raderas. Försök igen.",
     );
+  });
+});
+
+describe("fel vid inloggning med Google, Facebook och LinkedIn", () => {
+  it("ber den med ett befintligt konto logga in med lösenord", () => {
+    expect(socialErrorMessage("account_not_linked")).toBe(
+      "Det finns redan ett konto med den e-postadressen. Logga in med e-post och lösenord.",
+    );
+  });
+
+  it("förklarar när tjänsten inte gav någon e-postadress", () => {
+    expect(socialErrorMessage("email_not_found")).toContain(
+      "ingen e-postadress",
+    );
+  });
+
+  it("ber om bekräftad e-post", () => {
+    expect(socialErrorMessage("email_not_verified")).toContain(
+      "bekräfta din e-postadress",
+    );
+  });
+
+  it("säger att inloggningen avbröts när man trycker Avbryt hos tjänsten", () => {
+    expect(socialErrorMessage("access_denied")).toBe("Inloggningen avbröts.");
+  });
+
+  it("känner igen ett spärrat konto oavsett versaler", () => {
+    expect(socialErrorMessage("BANNED_USER")).toContain("spärrat");
+  });
+
+  it("visar aldrig en okänd kod från adressen", () => {
+    const message = socialErrorMessage("<script>hej</script>");
+    expect(message).toBe("Inloggningen misslyckades. Försök igen.");
+    expect(socialErrorMessage("")).toBe(message);
   });
 });

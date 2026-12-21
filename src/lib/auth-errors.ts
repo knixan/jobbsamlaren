@@ -70,3 +70,25 @@ export function authErrorMessage(
 
   return fallbackMessages[mode];
 }
+
+/**
+ * Felkoden som better-auth lägger i adressen (`/sign-in?error=…`) när en
+ * inloggning via Google, Facebook eller LinkedIn misslyckas. Koden kommer
+ * från adressen och visas aldrig som den är.
+ */
+export function socialErrorMessage(code: string): string {
+  switch (code.toLowerCase()) {
+    case "account_not_linked":
+      return "Det finns redan ett konto med den e-postadressen. Logga in med e-post och lösenord.";
+    case "email_not_found":
+      return "Vi fick ingen e-postadress från tjänsten. Ge den tillgång till din e-post, eller skapa ett konto med e-post och lösenord.";
+    case "email_not_verified":
+      return "Du behöver bekräfta din e-postadress först. Vi har skickat en länk till din inkorg. Hittar du den inte, titta i skräpposten.";
+    case "access_denied":
+      return "Inloggningen avbröts.";
+    case "banned_user":
+      return "Ditt konto är spärrat. Kontakta oss om du tror att det är fel.";
+    default:
+      return "Inloggningen misslyckades. Försök igen.";
+  }
+}

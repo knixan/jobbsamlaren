@@ -103,3 +103,41 @@ export function getEncryptionEnv() {
   });
   return parsed.success ? parsed.data : null;
 }
+
+/** Leverantörerna man kan logga in med, i den ordning knapparna visas. */
+export const SOCIAL_PROVIDER_IDS = ["google", "facebook", "linkedin"] as const;
+
+export type SocialProviderId = (typeof SOCIAL_PROVIDER_IDS)[number];
+
+const requiredText = z.string().trim().min(1);
+
+const oauthPairSchema = z.object({
+  clientId: requiredText,
+  clientSecret: requiredText,
+});
+
+function parseOAuthPair(prefix: "GOOGLE" | "FACEBOOK" | "LINKEDIN") {
+  const parsed = oauthPairSchema.safeParse({
+    clientId: process.env[`${prefix}_CLIENT_ID`],
+    clientSecret: process.env[`${prefix}_CLIENT_SECRET`],
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Nycklarna för inloggning via Google, Facebook och LinkedIn. En leverantör
+ * som saknar id eller hemlighet är avstängd (null).
+ */
+export function getSocialEnv() {
+  return {
+    google: parseOAuthPair("GOOGLE"),
+    facebook: parseOAuthPair("FACEBOOK"),
+    linkedin: parseOAuthPair("LINKEDIN"),
+  } satisfies Record<SocialProviderId, unknown>;
+}
+
+/** Leverantörerna som har alla sina nycklar, i knapparnas ordning. */
+export function getSocialProviders(): SocialProviderId[] {
+  const socialEnv = getSocialEnv();
+  return SOCIAL_PROVIDER_IDS.filter((id) => socialEnv[id] !== null);
+}

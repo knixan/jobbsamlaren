@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AuthForm } from "@/components/auth/auth-form";
+import { getSocialProviders } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Skapa konto",
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignUpPage() {
-  return <AuthForm mode="sign-up" />;
+  return <AuthForm mode="sign-up" socialProviders={getSocialProviders()} />;
 }

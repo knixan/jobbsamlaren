@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   DEFAULT_EMAIL_FROM,
@@ -7,6 +7,8 @@ import {
   getEmailEnv,
   getEncryptionEnv,
   getGeminiModel,
+  getSocialEnv,
+  getSocialProviders,
 } from "@/lib/env";
 
 const originalEnvironment = { ...process.env };
@@ -88,5 +90,58 @@ describe("miljövariabler", () => {
     process.env.RESEND_API_KEY = "re_nyckel";
     process.env.EMAIL_FROM = "Test <test@jobbsamlaren.se>";
     expect(getEmailEnv()?.EMAIL_FROM).toBe("Test <test@jobbsamlaren.se>");
+  });
+});
+
+describe("inloggning med Google, Facebook och LinkedIn", () => {
+  const SOCIAL_KEYS = [
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "FACEBOOK_CLIENT_ID",
+    "FACEBOOK_CLIENT_SECRET",
+    "LINKEDIN_CLIENT_ID",
+    "LINKEDIN_CLIENT_SECRET",
+  ];
+
+  beforeEach(() => {
+    for (const key of SOCIAL_KEYS) {
+      delete process.env[key];
+    }
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnvironment };
+  });
+
+  it("visar inga knappar utan nycklar", () => {
+    expect(getSocialProviders()).toEqual([]);
+  });
+
+  it("räknar tomma variabler som ej satta", () => {
+    process.env.GOOGLE_CLIENT_ID = "";
+    process.env.GOOGLE_CLIENT_SECRET = "";
+    expect(getSocialProviders()).toEqual([]);
+  });
+
+  it("stänger av en leverantör som bara har id eller bara hemlighet", () => {
+    process.env.GOOGLE_CLIENT_ID = "google-id";
+    process.env.FACEBOOK_CLIENT_SECRET = "facebook-hemlighet";
+    expect(getSocialProviders()).toEqual([]);
+  });
+
+  it("listar alla med nycklar, i knapparnas ordning", () => {
+    for (const key of SOCIAL_KEYS) {
+      process.env[key] = `${key.toLowerCase()}-värde`;
+    }
+    expect(getSocialProviders()).toEqual(["google", "facebook", "linkedin"]);
+  });
+
+  it("tar bort mellanslag och radbrytning runt nycklarna", () => {
+    process.env.LINKEDIN_CLIENT_ID = "  linkedin-id ";
+    process.env.LINKEDIN_CLIENT_SECRET = "linkedin-hemlighet\n";
+    expect(getSocialEnv().linkedin).toEqual({
+      clientId: "linkedin-id",
+      clientSecret: "linkedin-hemlighet",
+    });
   });
 });

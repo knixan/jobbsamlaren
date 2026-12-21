@@ -17,6 +17,7 @@ import {
 import { isEmailConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
+import { buildSocialProviders } from "@/lib/social-auth";
 import { validateNewUser } from "@/lib/validation/auth";
 import { withVerifyEmailCallback } from "@/lib/verify-email";
 
@@ -81,6 +82,15 @@ export const auth = betterAuth({
         },
       }
     : {}),
+  // Bara leverantörer med nycklar i env. Ett befintligt konto kopplas till
+  // samma e-post bara när både leverantören och kontot har bekräftat adressen
+  // (better-auths standard, se account.accountLinking).
+  socialProviders: buildSocialProviders(emailEnabled),
+  account: {
+    // Leverantörernas tokens används inte efter inloggningen, men sparas av
+    // better-auth. Krypterade med BETTER_AUTH_SECRET.
+    encryptOAuthTokens: true,
+  },
   user: {
     // Servern kontrollerar namnet innan kontot skapas och mejlet skickas.
     validateUserInfo: ({ user, source }) =>

@@ -69,23 +69,29 @@ describe("byta lösenord", () => {
 });
 
 describe("radera konto", () => {
-  it("kräver lösenord", () => {
+  // Om lösenordet krävs avgör servern (kontot kan sakna lösenord).
+  it("godkänner ett tomt lösenord som inget lösenord", () => {
     const result = deleteAccountSchema.safeParse({ password: "" });
-    expect(firstMessage(result)).toBe(
-      "Ange ditt lösenord för att radera kontot.",
-    );
+    expect(result.success).toBe(true);
+    expect(result.data?.password).toBeUndefined();
   });
 
-  it("vägrar när lösenordet saknas helt (null från FormData)", () => {
-    expect(deleteAccountSchema.safeParse({ password: null }).success).toBe(
-      false,
-    );
+  it("godkänner när lösenordsfältet saknas (null från FormData)", () => {
+    const result = deleteAccountSchema.safeParse({ password: null });
+    expect(result.success).toBe(true);
+    expect(result.data?.password).toBeUndefined();
   });
 
   it("godkänner ett angivet lösenord", () => {
     expect(
-      deleteAccountSchema.safeParse({ password: "mitt-lösen" }).success,
-    ).toBe(true);
+      deleteAccountSchema.safeParse({ password: "mitt-lösen" }).data?.password,
+    ).toBe("mitt-lösen");
+  });
+
+  it("vägrar ett för långt lösenord", () => {
+    expect(
+      deleteAccountSchema.safeParse({ password: "a".repeat(129) }).success,
+    ).toBe(false);
   });
 });
 

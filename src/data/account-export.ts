@@ -18,6 +18,7 @@ export async function getAccountExport(userId: string) {
     sessions,
     geminiCredential,
     aiRequests,
+    loginMethods,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
@@ -131,6 +132,13 @@ export async function getAccountExport(userId: string) {
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
     }),
+    // Hur man loggar in: "credential" (lösenord), "google", "facebook" eller
+    // "linkedin". Lösenordshash och leverantörens tokens tas aldrig med.
+    prisma.account.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      select: { providerId: true, createdAt: true },
+    }),
   ]);
 
   return {
@@ -159,5 +167,9 @@ export async function getAccountExport(userId: string) {
       ? { configured: true, ...geminiCredential }
       : { configured: false },
     aiRequests,
+    loginMethods: loginMethods.map(({ providerId, createdAt }) => ({
+      method: providerId === "credential" ? "lösenord" : providerId,
+      createdAt,
+    })),
   };
 }

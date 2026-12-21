@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   geminiCredential: vi.fn(),
   aiRequest: vi.fn(),
+  account: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -24,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({
     session: { findMany: mocks.session },
     geminiCredential: { findUnique: mocks.geminiCredential },
     aiRequest: { findMany: mocks.aiRequest },
+    account: { findMany: mocks.account },
   },
 }));
 
@@ -102,6 +104,10 @@ describe("dataexport (GDPR)", () => {
       createdAt: new Date("2026-02-01"),
     });
     mocks.aiRequest.mockResolvedValue([]);
+    mocks.account.mockResolvedValue([
+      { providerId: "credential", createdAt: new Date("2026-01-01") },
+      { providerId: "google", createdAt: new Date("2026-12-21") },
+    ]);
   });
 
   it("hämtar bara användarens egna rader", async () => {
@@ -127,6 +133,7 @@ describe("dataexport (GDPR)", () => {
     expect(mocks.geminiCredential.mock.calls[0][0].where).toEqual({
       userId: "user-1",
     });
+    expect(mocks.account.mock.calls[0][0].where).toEqual({ userId: "user-1" });
   });
 
   it("väljer aldrig hemliga fält i någon fråga", async () => {
@@ -164,6 +171,15 @@ describe("dataexport (GDPR)", () => {
         title: "Frontendutvecklare",
         notes: "Ringde rekryteraren",
       }),
+    ]);
+  });
+
+  it("visar inloggningssätten utan lösenord eller tokens", async () => {
+    const data = await getAccountExport("user-1");
+
+    expect(data.loginMethods).toEqual([
+      { method: "lösenord", createdAt: new Date("2026-01-01") },
+      { method: "google", createdAt: new Date("2026-12-21") },
     ]);
   });
 

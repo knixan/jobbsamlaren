@@ -12,6 +12,7 @@ import {
   saveGeminiCredential,
   validateGeminiApiKey,
 } from "@/data/gemini-credentials";
+import { getLoginMethods } from "@/data/login-methods";
 import { consumeUserRateLimit } from "@/data/user-rate-limit";
 import { auth } from "@/lib/auth";
 import { authErrorMessage, type AuthErrorMode } from "@/lib/auth-errors";
@@ -151,12 +152,25 @@ export async function deleteAccountAction(
     };
   }
 
+  // Servern avgör om lösenordet krävs, inte formuläret: har kontot ett
+  // lösenord måste det anges. Konton utan lösenord (Google, Facebook,
+  // LinkedIn) bekräftar med mejl, eller med en inloggning det senaste dygnet
+  // när e-post inte är konfigurerad (better-auths freshAge).
+  const { hasPassword } = await getLoginMethods(user.id);
+  if (hasPassword && !parsed.data.password) {
+    return {
+      status: "error",
+      message: "Ange ditt lösenord för att radera kontot.",
+    };
+  }
+
   try {
-    // Lösenordet skickas alltid med, så better-auth kontrollerar det även
-    // när sessionen är färsk. Med Resend skickas i stället ett bekräftelsemejl.
+    // Lösenordet skickas med när kontot har ett, så better-auth kontrollerar
+    // det även när sessionen är färsk. Med Resend skickas sedan ett
+    // bekräftelsemejl.
     await auth.api.deleteUser({
       body: {
-        password: parsed.data.password,
+        ...(hasPassword ? { password: parsed.data.password } : {}),
         callbackURL: "/account-deleted",
       },
       headers: await headers(),

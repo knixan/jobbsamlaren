@@ -21,22 +21,31 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field";
 import { CheckInbox } from "@/components/auth/check-inbox";
 import { PasswordInput } from "@/components/auth/password-input";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import type { SocialProviderId } from "@/lib/env";
 import { signInSchema, signUpSchema } from "@/lib/validation/auth";
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
   /** Visa Glömt lösenord? Bara när e-post (Resend) är konfigurerad. */
   canResetPassword?: boolean;
+  /** Leverantörerna som har nycklar. Tom lista: bara e-post och lösenord. */
+  socialProviders?: SocialProviderId[];
 };
 
-export function AuthForm({ mode, canResetPassword = false }: AuthFormProps) {
+export function AuthForm({
+  mode,
+  canResetPassword = false,
+  socialProviders = [],
+}: AuthFormProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -122,7 +131,20 @@ export function AuthForm({ mode, canResetPassword = false }: AuthFormProps) {
             : "Logga in för att fortsätta till dina jobbmatchningar."}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-6">
+        {socialProviders.length > 0 ? (
+          <>
+            <SocialSignIn
+              providers={socialProviders}
+              errorPath={isSignUp ? "/sign-up" : "/sign-in"}
+              disabled={pending}
+            />
+            {/* Avdelarens text ligger på kortets bakgrund, inte sidans. */}
+            <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-card">
+              eller med e-post
+            </FieldSeparator>
+          </>
+        ) : null}
         {/* method="post": skickas formuläret innan sidan blivit interaktiv
             hamnar e-post och lösenord aldrig i adressfältet. */}
         <form method="post" onSubmit={handleSubmit}>
