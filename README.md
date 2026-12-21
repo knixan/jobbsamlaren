@@ -58,15 +58,17 @@ Under **Sökprofiler** väljer du _Skapa från CV_ och laddar upp ditt CV som PD
 eller TXT, högst 4 MB. Du får upp till fem förslag som du kan ändra, godkänna
 eller avvisa. Ingen profil skapas utan att du godkänner den.
 
-Jobben hämtas inte automatiskt för de här profilerna. Tryck på _Hämta nya jobb_
-när profilen är skapad.
+Jobben hämtas inte direkt för de här profilerna. Tryck på _Hämta nya jobb_ när
+profilen är skapad, eller vänta till nästa dagliga hämtning.
 
 CV:t sparas aldrig. Texten skickas till Gemini för analys och kastas sedan.
 
 ### 4. Hämta jobb
 
-Tryck på **"Hämta nya jobb"** under _Jobb_ eller på sökprofilen. Appen hämtar
-inget på egen hand, så tryck när du vill se om det kommit något nytt.
+Appen hämtar nya jobb automatiskt en gång per dygn (se
+[Schemalagda sökningar](#schemalagda-sökningar)). Vill du se om det kommit något
+nytt tidigare trycker du på **"Hämta nya jobb"** under _Jobb_ eller på
+sökprofilen.
 
 - Efteråt ser du hur många jobb som är nya och om någon källa inte gick att nå.
 - Du kan hämta var femte minut per profil och högst 10 gånger i timmen totalt.
@@ -258,10 +260,17 @@ läggs till i `src/integrations/teamtailor/client.ts`, nya kommunsidor i
 
 ## Schemalagda sökningar
 
-Automatisk hämtning är avstängd: jobben hämtas bara med knappen
-_Hämta nya jobb_ och när en profil skapas.
-Routen `/api/cron/sync-jobs` finns kvar och hämtar jobb för upp till 50 aktiva
-sökprofiler per anrop. Den är skyddad med `CRON_SECRET` (Bearer-token).
+Jobben hämtas automatiskt en gång per dygn, kl. 05:00 UTC (06:00 svensk
+vintertid, 07:00 sommartid), med schemat i `vercel.json`. De hämtas också med
+knappen _Hämta nya jobb_ och när en profil skapas.
+
+Vercel anropar `/api/cron/sync-jobs`, som är skyddad med `CRON_SECRET`
+(Bearer-token). Vercel skickar token själv när `CRON_SECRET` är satt i
+projektets miljövariabler. Saknas den svarar routen med 500 och inget hämtas.
+
+Routen tar de aktiva sökprofiler som väntat längst, högst 50 per anrop, men
+påbörjar ingen ny profil efter 200 sekunder. En körning hinner därför
+oftast färre än 50 profiler; resten tas nästa dygn.
 
 Efter synken städar routen (`src/data/cleanup.ts`), och loggar hur mycket som
 togs bort:
@@ -274,31 +283,25 @@ togs bort:
   vilket jobb.
 
 Jobb med status Läst, Intressant, Sökt eller Inte aktuellt rörs aldrig. Samma
-städning körs när en admin klickar _Starta synk nu_ på /admin, så den går att
-köra även när cron är avstängd.
+städning körs när en admin klickar _Starta synk nu_ på /admin.
 
-Slå på hämtning en gång per dygn genom att skapa `vercel.json` och sätta
-`CRON_SECRET` på Vercel. Gratisplanen (Hobby) tillåter högst en körning per
-dygn; ett tätare schema stoppar driftsättningen.
-
-```json
-{ "crons": [{ "path": "/api/cron/sync-jobs", "schedule": "0 5 * * *" }] }
-```
+Gratisplanen (Hobby) tillåter högst en körning per dygn; ett tätare schema i
+`vercel.json` stoppar driftsättningen. Lokalt (`npm run dev`) körs inget schema.
 
 ## Driftsättning på Vercel
 
 **Miljövariabler** (Project Settings → Environment Variables):
 
-| Variabel                       | Krävs      | Kommentar                                                                      |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`                 | ja         | Neons adress med `-pooler`, används av appen                                   |
-| `DIRECT_URL`                   | rekommend. | Samma adress utan `-pooler`, används bara för migreringar                      |
-| `BETTER_AUTH_SECRET`           | ja         | Minst 32 slumpmässiga tecken                                                   |
-| `BETTER_AUTH_URL`              | ja         | Den riktiga adressen, t.ex. `https://jobbsamlaren.se`                          |
-| `GEMINI_ENCRYPTION_KEY`        | ja         | Base64-kodad 32-byte-nyckel. Utan den går nycklar inte att spara               |
-| `GEMINI_MODEL`                 | nej        | Standard `gemini-3.5-flash`                                                    |
-| `RESEND_API_KEY`, `EMAIL_FROM` | nej        | Slår på Glömt lösenord och mejlbekräftad radering                              |
-| `CRON_SECRET`                  | nej        | Bara om automatisk hämtning slås på. Läses vid bygget: ny deploy efter ändring |
+| Variabel                       | Krävs      | Kommentar                                                                   |
+| ------------------------------ | ---------- | --------------------------------------------------------------------------- |
+| `DATABASE_URL`                 | ja         | Neons adress med `-pooler`, används av appen                                |
+| `DIRECT_URL`                   | rekommend. | Samma adress utan `-pooler`, används bara för migreringar                   |
+| `BETTER_AUTH_SECRET`           | ja         | Minst 32 slumpmässiga tecken                                                |
+| `BETTER_AUTH_URL`              | ja         | Den riktiga adressen, t.ex. `https://jobbsamlaren.se`                       |
+| `GEMINI_ENCRYPTION_KEY`        | ja         | Base64-kodad 32-byte-nyckel. Utan den går nycklar inte att spara            |
+| `GEMINI_MODEL`                 | nej        | Standard `gemini-3.5-flash`                                                 |
+| `RESEND_API_KEY`, `EMAIL_FROM` | nej        | Slår på Glömt lösenord och mejlbekräftad radering                           |
+| `CRON_SECRET`                  | ja         | Krävs för den dagliga hämtningen. Läses vid bygget: ny deploy efter ändring |
 
 **Migreringar.** Vercel kör `npm run vercel-build`, som kör
 `prisma migrate deploy` före `next build`, men bara när
