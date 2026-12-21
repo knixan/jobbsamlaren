@@ -40,7 +40,7 @@ export async function saveSearchProfileAction(
   const parsed = searchProfileSchema.safeParse({
     id: formData.get("id") || undefined,
     name: formData.get("name"),
-    roles: formData.get("roles"),
+    roles: formData.get("roles") ?? "",
     keywords: formData.get("keywords"),
     locations: formData.get("locations"),
     workplaceTypes: formData.getAll("workplaceTypes"),

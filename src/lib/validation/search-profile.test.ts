@@ -14,6 +14,30 @@ const giltigProfil = {
   active: true,
 };
 
+describe("searchProfileSchema, roller och nyckelord", () => {
+  it("godkänner en profil utan roller", () => {
+    const parsed = searchProfileSchema.parse({ ...giltigProfil, roles: "" });
+
+    expect(parsed.roles).toEqual([]);
+  });
+
+  it("räknar bara kommatecken och mellanslag som inga roller", () => {
+    expect(
+      searchProfileSchema.parse({ ...giltigProfil, roles: " , ," }).roles,
+    ).toEqual([]);
+  });
+
+  it("kräver fortfarande minst ett nyckelord", () => {
+    const result = searchProfileSchema.safeParse({
+      ...giltigProfil,
+      roles: "",
+      keywords: "",
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
+
 describe("searchProfileSchema, högsta erfarenhetskrav", () => {
   it("gör ett tömt fält till null, så att ett sparat krav kan tas bort", () => {
     const parsed = searchProfileSchema.parse({

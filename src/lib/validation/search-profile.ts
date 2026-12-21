@@ -34,7 +34,8 @@ export const searchProfileSchema = z.object({
     .trim()
     .min(2, "Namnet måste innehålla minst 2 tecken.")
     .max(80, "Namnet får vara högst 80 tecken."),
-  roles: commaSeparatedList(true),
+  // Valfritt: utan roller söker synken på nyckelorden i stället.
+  roles: commaSeparatedList(false),
   keywords: commaSeparatedList(true),
   locations: commaSeparatedList(true).refine(
     (items) => !items.some(isWorkplaceLocation),

@@ -91,8 +91,8 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
             disabled={pending}
           />
           <FieldDescription>
-            Jobben söks fram med rollerna. Skriv dem som de brukar stå i
-            annonser.
+            Valfritt. Jobben söks fram med rollerna, så skriv dem som de brukar
+            stå i annonser. Utan roller söks jobben fram med nyckelorden.
           </FieldDescription>
         </Field>
         <Field>
@@ -107,8 +107,9 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
             disabled={pending}
           />
           <FieldDescription>
-            Nyckelorden breddar inte sökningen. Jobb som nämner dem rankas
-            högre. Tryck Enter eller komma för att lägga till ett värde.
+            Jobb som nämner nyckelorden rankas högre. Har profilen roller
+            breddar nyckelorden inte sökningen. Tryck Enter eller komma för att
+            lägga till ett värde.
           </FieldDescription>
         </Field>
         <Field>
