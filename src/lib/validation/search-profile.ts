@@ -2,20 +2,25 @@ import { z } from "zod";
 
 import { isWorkplaceLocation, JOB_SOURCE_SLUGS } from "@/lib/job-sources";
 
+/** Högsta antal roller, nyckelord, platser eller uteslutna ord. */
+const MAX_LIST_ITEMS = 30;
+
 const commaSeparatedList = (required: boolean) =>
   z
     .string()
-    .transform((value) =>
-      [
-        ...new Set(
-          value
-            .split(",")
-            .map((item) => item.trim())
-            .filter(Boolean),
-        ),
-      ].slice(0, 30),
-    )
+    .transform((value) => [
+      ...new Set(
+        value
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      ),
+    ])
     .refine((items) => !required || items.length > 0, "Ange minst ett värde.")
+    .refine(
+      (items) => items.length <= MAX_LIST_ITEMS,
+      `Högst ${MAX_LIST_ITEMS} värden per fält. Ta bort några och spara igen.`,
+    )
     .refine(
       (items) => items.every((item) => item.length <= 80),
       "Varje värde får vara högst 80 tecken.",

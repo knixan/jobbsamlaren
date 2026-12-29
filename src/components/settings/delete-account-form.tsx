@@ -59,9 +59,10 @@ export function DeleteAccountForm({
         <Trash2Icon aria-hidden="true" className="size-5 text-destructive" />
         <CardTitle>Radera konto</CardTitle>
         <CardDescription>
-          Kontot och all data tas bort permanent: sökprofiler, Om mig,
-          jobbmatchningar, jobbsidor, AI-anrop och Gemini-nyckel. Det går inte
-          att ångra. Vill du spara något? Ladda ner dina data först.
+          Kontot och all data tas bort permanent: sökprofiler, Om mig, CV och
+          profilbild, jobbmatchningar, jobbsidor, AI-anrop och Gemini-nyckel.
+          Det går inte att ångra. Vill du spara något? Ladda ner dina data
+          först.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

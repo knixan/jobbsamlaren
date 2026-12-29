@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   user: vi.fn(),
   userProfile: vi.fn(),
+  cv: vi.fn(),
+  cvPhoto: vi.fn(),
   searchProfile: vi.fn(),
   jobMatch: vi.fn(),
   jobSiteLink: vi.fn(),
@@ -18,6 +20,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: { findUnique: mocks.user },
     userProfile: { findUnique: mocks.userProfile },
+    cv: { findUnique: mocks.cv },
+    cvPhoto: { findUnique: mocks.cvPhoto },
     searchProfile: { findMany: mocks.searchProfile },
     jobMatch: { findMany: mocks.jobMatch },
     jobSiteLink: { findMany: mocks.jobSiteLink },
@@ -66,6 +70,15 @@ describe("dataexport (GDPR)", () => {
       createdAt: new Date("2026-01-01"),
     });
     mocks.userProfile.mockResolvedValue(null);
+    mocks.cv.mockResolvedValue({
+      content: { name: "Anna Andersson" },
+      template: "modern",
+      accentColor: "#1f3a5f",
+    });
+    mocks.cvPhoto.mockResolvedValue({
+      data: new Uint8Array([0xff, 0xd8, 0xff]),
+      updatedAt: new Date("2026-12-29"),
+    });
     mocks.searchProfile.mockResolvedValue([
       {
         id: "profil-1",
@@ -130,6 +143,7 @@ describe("dataexport (GDPR)", () => {
     expect(mocks.jobApplication.mock.calls[0][0].where).toEqual({
       userId: "user-1",
     });
+    expect(mocks.cv.mock.calls[0][0].where).toEqual({ userId: "user-1" });
     expect(mocks.geminiCredential.mock.calls[0][0].where).toEqual({
       userId: "user-1",
     });
@@ -161,6 +175,25 @@ describe("dataexport (GDPR)", () => {
       lastFour: "abcd",
     });
     expect(collectKeys(data)).not.toContain("ciphertext");
+  });
+
+  it("tar med profilbilden som går att öppna", async () => {
+    const data = await getAccountExport("user-1");
+
+    expect(mocks.cvPhoto.mock.calls[0][0].where).toEqual({ userId: "user-1" });
+    expect(data.cvPhoto?.image).toBe("data:image/jpeg;base64,/9j/");
+
+    mocks.cvPhoto.mockResolvedValue(null);
+    expect((await getAccountExport("user-1")).cvPhoto).toBeNull();
+  });
+
+  it("tar med CV:t", async () => {
+    const data = await getAccountExport("user-1");
+
+    expect(data.cv).toMatchObject({
+      content: { name: "Anna Andersson" },
+      template: "modern",
+    });
   });
 
   it("tar med sökta jobb", async () => {

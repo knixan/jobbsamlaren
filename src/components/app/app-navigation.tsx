@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BriefcaseBusinessIcon,
+  FileTextIcon,
   GlobeIcon,
   ListFilterIcon,
   SendIcon,
@@ -18,6 +19,7 @@ const items = [
   { href: "/dashboard", label: "Jobb", icon: BriefcaseBusinessIcon },
   { href: "/applications", label: "Sökta jobb", icon: SendIcon },
   { href: "/profiles", label: "Sökprofiler", icon: ListFilterIcon },
+  { href: "/documents", label: "CV och brev", icon: FileTextIcon },
   { href: "/job-sites", label: "Jobbsidor", icon: GlobeIcon },
   { href: "/profile", label: "Om mig", icon: UserIcon },
   { href: "/settings", label: "Inställningar", icon: SettingsIcon },

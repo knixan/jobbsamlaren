@@ -83,4 +83,15 @@ describe("searchProfileSchema, högsta erfarenhetskrav", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("säger till om för många nyckelord i stället för att kasta resten", () => {
+    const keywords = (count: number) =>
+      searchProfileSchema.safeParse({
+        ...giltigProfil,
+        keywords: Array.from({ length: count }, (_, i) => `Ord ${i}`).join(","),
+      });
+
+    expect(keywords(30).data?.keywords).toHaveLength(30);
+    expect(keywords(31).error?.issues[0].message).toContain("Högst 30");
+  });
 });

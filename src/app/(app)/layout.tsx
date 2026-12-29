@@ -39,16 +39,16 @@ async function AuthenticatedApp({ children }: { children: React.ReactNode }) {
           >
             <BrandLogo />
           </Link>
-          <AppNavigation className="hidden lg:flex" isAdmin={user.isAdmin} />
+          <AppNavigation className="hidden xl:flex" isAdmin={user.isAdmin} />
           <div className="app-header-user">
             <ThemeToggle />
             <span className="app-user-avatar" title={user.name}>
               {user.name.slice(0, 2).toLocaleUpperCase("sv-SE")}
             </span>
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               <SignOutButton />
             </div>
-            <MobileMenu className="lg:hidden">
+            <MobileMenu className="xl:hidden">
               <p className="text-sm text-muted-foreground">
                 Inloggad som{" "}
                 <span className="font-medium text-foreground">{user.name}</span>

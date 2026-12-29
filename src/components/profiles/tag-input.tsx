@@ -6,12 +6,16 @@ import { XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+const TAG_MAX_LENGTH = 80;
+
 type TagInputProps = {
   id: string;
   name: string;
   defaultValue?: string[];
   placeholder?: string;
   disabled?: boolean;
+  /** Anropas när taggarna ändras, för formulär som håller egen state. */
+  onTagsChange?: (tags: string[]) => void;
 };
 
 export function TagInput({
@@ -20,22 +24,44 @@ export function TagInput({
   defaultValue = [],
   placeholder,
   disabled,
+  onTagsChange,
 }: TagInputProps) {
   const [tags, setTags] = useState(defaultValue);
   const [draft, setDraft] = useState("");
 
-  function addDraft() {
-    const tag = draft.trim();
-    if (
-      tag &&
-      !tags.some((current) => current.toLowerCase() === tag.toLowerCase())
-    ) {
-      setTags((current) => [...current, tag]);
+  function updateTags(next: string[]) {
+    setTags(next);
+    onTagsChange?.(next);
+  }
+
+  function addTags(texts: string[]) {
+    const next = [...tags];
+    for (const text of texts) {
+      const tag = text.trim().slice(0, TAG_MAX_LENGTH);
+      const isDuplicate = next.some(
+        (current) => current.toLowerCase() === tag.toLowerCase(),
+      );
+      if (tag && !isDuplicate) next.push(tag);
     }
+    if (next.length > tags.length) updateTags(next);
+  }
+
+  function addDraft() {
+    addTags([draft]);
     setDraft("");
   }
 
-  const serializedValue = [...tags, draft.trim()].filter(Boolean).join(",");
+  /** Klarar inklistrade listor och mobiltangentbord som inte skickar ",". */
+  function changeDraft(text: string) {
+    const parts = text.split(",");
+    const rest = parts.pop() ?? "";
+    if (parts.length > 0) addTags(parts);
+    setDraft(rest.trimStart());
+  }
+
+  const serializedValue = [...tags, draft.trim().slice(0, TAG_MAX_LENGTH)]
+    .filter(Boolean)
+    .join(",");
 
   return (
     <div
@@ -53,9 +79,7 @@ export function TagInput({
             className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={`Ta bort ${tag}`}
             disabled={disabled}
-            onClick={() =>
-              setTags((current) => current.filter((item) => item !== tag))
-            }
+            onClick={() => updateTags(tags.filter((item) => item !== tag))}
           >
             <XIcon aria-hidden="true" className="size-3" />
           </button>
@@ -67,15 +91,14 @@ export function TagInput({
         value={draft}
         placeholder={tags.length === 0 ? placeholder : undefined}
         disabled={disabled}
-        maxLength={80}
-        onChange={(event) => setDraft(event.target.value.replace(/,/g, ""))}
+        onChange={(event) => changeDraft(event.target.value)}
         onBlur={addDraft}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === ",") {
             event.preventDefault();
             addDraft();
           } else if (event.key === "Backspace" && !draft && tags.length > 0) {
-            setTags((current) => current.slice(0, -1));
+            updateTags(tags.slice(0, -1));
           }
         }}
       />

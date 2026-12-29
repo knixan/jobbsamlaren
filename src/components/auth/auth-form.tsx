@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircleIcon } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -31,6 +30,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import type { SocialProviderId } from "@/lib/env";
+import { loadPage } from "@/lib/load-page";
 import { signInSchema, signUpSchema } from "@/lib/validation/auth";
 
 type AuthFormProps = {
@@ -46,7 +46,6 @@ export function AuthForm({
   canResetPassword = false,
   socialProviders = [],
 }: AuthFormProps) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verificationSentTo, setVerificationSentTo] = useState<string | null>(
@@ -113,8 +112,7 @@ export function AuthForm({
       return;
     }
 
-    router.push("/dashboard");
-    router.refresh();
+    loadPage("/dashboard");
   }
 
   if (verificationSentTo) {

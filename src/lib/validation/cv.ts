@@ -15,6 +15,13 @@ export const ALLOWED_CV_TYPES = ["application/pdf", "text/plain"] as const;
 
 export type AllowedCvType = (typeof ALLOWED_CV_TYPES)[number];
 
+/** Typ och storlek på en uppladdad CV-fil. Innehållet läses inte här. */
+export const cvFileSchema = z
+  .file("Ladda upp en CV-fil.")
+  .min(1, "Ladda upp en CV-fil.")
+  .mime([...ALLOWED_CV_TYPES], "Filtypen stöds inte. Ladda upp PDF eller TXT.")
+  .max(MAX_CV_SIZE_BYTES, CV_TOO_LARGE_MESSAGE);
+
 export function hasValidCvSignature(bytes: Uint8Array, type: AllowedCvType) {
   if (type === "application/pdf") {
     return (

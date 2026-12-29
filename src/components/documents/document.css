@@ -1,0 +1,435 @@
+/*
+ * Utseendet på CV och personligt brev, på skärmen och i utskriften. Samma
+ * regler gäller på båda ställena, så att PDF:en blir som förhandsvisningen.
+ *
+ * Dokumentet är alltid ljust, även i mörkt läge, och använder därför egna
+ * färger i stället för appens. Färgerna --doc-* kommer från
+ * documentColors() i src/lib/document-design.ts.
+ *
+ * Sidmarginalerna ligger i en tabell: webbläsaren upprepar thead och tfoot på
+ * varje utskriven sida. @page har marginalen 0, för annars skriver webbläsaren
+ * datum och adress där. Sidan har ett namn så att marginalen bara gäller
+ * dokumentet: stilmallen ligger kvar när användaren går vidare i appen.
+ */
+
+@page dokument {
+  size: A4;
+  margin: 0;
+}
+
+.doc {
+  --doc-margin-x: 18mm;
+  --doc-margin-y: 15mm;
+  --doc-ink: #1f2430;
+  --doc-soft: #555c68;
+  --doc-line: #d5d9e0;
+  --doc-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --doc-serif: var(--font-document-serif), Georgia, "Times New Roman", serif;
+  width: 210mm;
+  color-scheme: light;
+  color: var(--doc-ink);
+  background: #ffffff;
+  font-family: var(--doc-sans);
+  font-size: 10pt;
+  line-height: 1.5;
+  letter-spacing: normal;
+  font-variant-numeric: lining-nums;
+  text-align: left;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.doc-sheet {
+  width: 100%;
+  height: 297mm;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.doc-sheet > thead > tr > td,
+.doc-sheet > tfoot > tr > td {
+  height: var(--doc-margin-y);
+  padding: 0;
+}
+
+.doc-content {
+  height: 100%;
+  padding: 0 var(--doc-margin-x);
+  vertical-align: top;
+}
+
+/* Appens rubriktypsnitt ska inte följa med in i dokumentet. */
+.doc h1,
+.doc h2,
+.doc h3 {
+  color: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.doc h1,
+.doc h2,
+.doc h3,
+.doc p,
+.doc ul {
+  margin: 0;
+  padding: 0;
+}
+
+.doc ul {
+  list-style: none;
+}
+
+.doc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Sidhuvudet */
+
+.doc-header {
+  display: flex;
+  align-items: center;
+  gap: 7mm;
+  margin-bottom: 7mm;
+  break-inside: avoid;
+}
+
+.doc-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-photo {
+  flex: none;
+  width: 30mm;
+  height: 30mm;
+  object-fit: cover;
+}
+
+.doc-name {
+  font-size: 24pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.doc-headline {
+  margin-top: 1mm !important;
+  font-size: 12pt;
+  line-height: 1.35;
+}
+
+.doc-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5mm 5mm;
+  margin-top: 2.5mm !important;
+  color: var(--doc-soft);
+  font-size: 9pt;
+}
+
+/* Avsnitten */
+
+.doc-section {
+  margin-bottom: 6mm;
+}
+
+.doc-section:last-child {
+  margin-bottom: 0;
+}
+
+.doc .doc-section-title {
+  margin-bottom: 2.5mm !important;
+  color: var(--doc-accent-text);
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.3;
+  break-after: avoid;
+}
+
+.doc-item + .doc-item {
+  margin-top: 4mm;
+}
+
+.doc-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5mm;
+  break-inside: avoid;
+}
+
+/* Rubriken följer med sin beskrivning. Utan beskrivning får sidan brytas här,
+   annars hålls flera korta poster ihop och lämnar ett stort tomrum. */
+.doc-item-head:not(:last-child) {
+  break-after: avoid;
+}
+
+.doc-item-title {
+  font-size: 10.5pt;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.doc-item-meta {
+  color: var(--doc-soft);
+}
+
+.doc-item-dates {
+  flex: none;
+  color: var(--doc-soft);
+  font-size: 9pt;
+}
+
+.doc-text {
+  white-space: pre-line;
+  orphans: 3;
+  widows: 3;
+}
+
+.doc-item .doc-text {
+  margin-top: 1mm;
+}
+
+.doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 5mm;
+}
+
+.doc-list-detail {
+  color: var(--doc-soft);
+}
+
+/* Klassisk: serif, centrerat sidhuvud och tydliga linjer. */
+
+.doc-classic {
+  font-family: var(--doc-serif);
+  font-size: 10.5pt;
+}
+
+.doc-classic .doc-header {
+  flex-direction: column;
+  gap: 4mm;
+  padding-bottom: 5mm;
+  border-bottom: 0.6mm solid var(--doc-accent);
+  text-align: center;
+}
+
+.doc-classic .doc-contact {
+  justify-content: center;
+}
+
+.doc-classic .doc-section-title {
+  padding-bottom: 1mm;
+  border-bottom: 0.25mm solid var(--doc-line);
+}
+
+/* Modern: fylld rubrikyta ut till papperets kant och två kolumner. */
+
+.doc-modern .doc-header {
+  margin: calc(-1 * var(--doc-margin-y)) calc(-1 * var(--doc-margin-x)) 8mm;
+  padding: 13mm var(--doc-margin-x) 11mm;
+  color: var(--doc-on-accent);
+  background: var(--doc-accent);
+}
+
+.doc-modern .doc-contact {
+  color: inherit;
+}
+
+.doc-modern .doc-photo {
+  border-radius: 50%;
+}
+
+.doc-modern .doc-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50mm;
+  gap: 10mm;
+}
+
+.doc-modern .doc-columns:not(:has(> .doc-side)),
+.doc-elegant .doc-columns:not(:has(> .doc-side)) {
+  display: block;
+}
+
+.doc-modern .doc-side .doc-list,
+.doc-elegant .doc-side .doc-list {
+  flex-direction: column;
+}
+
+/* Avskalad: luftig, tunn rubrik och avsnittens namn i en egen kolumn. */
+
+.doc-minimal {
+  --doc-margin-x: 22mm;
+  --doc-margin-y: 20mm;
+}
+
+.doc-minimal .doc-header {
+  margin-bottom: 12mm;
+}
+
+.doc-minimal .doc-header .doc-name {
+  font-size: 26pt;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.doc-minimal .doc-headline {
+  color: var(--doc-accent-text);
+}
+
+.doc-minimal .doc-section {
+  display: grid;
+  grid-template-columns: 34mm minmax(0, 1fr);
+  gap: 6mm;
+  margin-bottom: 9mm;
+}
+
+.doc-minimal .doc-main > .doc-section:last-child:not(:only-child) {
+  margin-bottom: 9mm;
+}
+
+.doc-minimal .doc-section-title {
+  margin: 0 !important;
+  font-size: 9.5pt;
+  font-weight: 600;
+  line-height: 1.58;
+}
+
+.doc-minimal .doc-item-head {
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Elegant: serif, luft i namnet och sidokolumn till vänster om en hårlinje. */
+
+.doc-elegant {
+  font-family: var(--doc-serif);
+  font-size: 10.5pt;
+}
+
+.doc-elegant .doc-header {
+  padding-bottom: 6mm;
+  border-bottom: 0.25mm solid var(--doc-accent);
+}
+
+.doc-elegant .doc-photo {
+  border-radius: 50%;
+}
+
+.doc-elegant .doc-name {
+  font-size: 28pt;
+  font-weight: 400;
+}
+
+.doc-elegant .doc-headline {
+  color: var(--doc-accent-text);
+  font-style: italic;
+}
+
+.doc-elegant .doc-section-title {
+  font-size: 13pt;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.doc-elegant .doc-columns {
+  display: grid;
+  grid-template-columns: 46mm minmax(0, 1fr);
+  gap: 8mm;
+}
+
+.doc-elegant .doc-side {
+  order: -1;
+}
+
+.doc-elegant .doc-columns:has(> .doc-side) .doc-main {
+  padding-left: 8mm;
+  border-left: 0.25mm solid var(--doc-line);
+}
+
+.doc-elegant .doc-main .doc-item-head {
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Nordisk: ljus ton av färgen, mjuka hörn och kompetenser som brickor. */
+
+.doc-nordic .doc-header {
+  padding: 8mm;
+  border-radius: 5mm;
+  background: var(--doc-tint);
+}
+
+.doc-nordic .doc-header .doc-name {
+  color: var(--doc-accent-text);
+}
+
+.doc-nordic .doc-photo {
+  border-radius: 5mm;
+}
+
+.doc-nordic .doc-section-title {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+
+.doc-nordic .doc-section-title::after {
+  flex: 1;
+  height: 0.4mm;
+  background: var(--doc-tint);
+  content: "";
+}
+
+.doc-nordic .doc-list {
+  gap: 2mm;
+}
+
+.doc-nordic .doc-list > li {
+  padding: 0.8mm 3mm;
+  border-radius: 3mm;
+  background: var(--doc-tint);
+  break-inside: avoid;
+}
+
+/* Kolumnerna ligger under varandra i enkolumnsmallarna. */
+
+.doc-classic .doc-main + .doc-side,
+.doc-nordic .doc-main + .doc-side {
+  margin-top: 6mm;
+}
+
+/* Utskriften visar bara dokumentet. Roten ligger direkt i body, se
+   print-document.tsx. */
+
+.doc-print-root {
+  display: none;
+}
+
+@media print {
+  html:has(.doc-print-root),
+  body:has(> .doc-print-root) {
+    display: block;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  body:has(> .doc-print-root) > :not(.doc-print-root) {
+    display: none !important;
+  }
+
+  .doc-print-root {
+    display: block;
+    page: dokument;
+  }
+
+  .doc-sheet {
+    height: auto;
+  }
+}

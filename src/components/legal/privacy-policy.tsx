@@ -7,7 +7,7 @@ export function PrivacyPolicy() {
   return (
     <LegalDocument
       title="Integritetspolicy"
-      updated="21 december 2026"
+      updated="29 december 2026"
       intro={
         <p>
           Här står vilka personuppgifter Jobbsamlaren behandlar, varför, hur
@@ -42,6 +42,12 @@ export function PrivacyPolicy() {
             sparade jobbsidor. För att ge dig tjänsten (avtal).
           </li>
           <li>
+            <strong>CV:</strong> det du själv fyller i och sparar på sidan CV
+            och brev, till exempel kontaktuppgifter, arbetslivserfarenhet och
+            utbildning, vilken mall och färg du valt, och en profilbild om du
+            lägger till en. För att ge dig tjänsten (avtal).
+          </li>
+          <li>
             <strong>Jobb och status:</strong> vilka annonser som matchat dina
             profiler, din status (till exempel Intressant eller Sökt) och
             AI-bedömningar. För att ge dig tjänsten (avtal).
@@ -71,10 +77,24 @@ export function PrivacyPolicy() {
 
       <LegalSection title="Ditt CV">
         <p>
-          CV-filen sparas aldrig. Texten läses ut på servern, skickas till
-          Google Gemini med din egen API-nyckel för att ta fram förslag på
-          sökprofiler, och kastas sedan. Undvik känsliga uppgifter som
-          personnummer eller hälsouppgifter i CV:t och i Om mig.
+          Laddar du upp ett CV sparas filen aldrig. Texten läses ut på servern,
+          skickas till Google Gemini med din egen API-nyckel för att ta fram
+          förslag på sökprofiler eller fylla i CV-formuläret, och kastas sedan.
+        </p>
+        <p>
+          CV:t på sidan CV och brev sparas när du trycker Spara. Det du skriver
+          själv skickas inte till Gemini. PDF:en skapas i din egen webbläsare
+          och sparas inte hos oss.
+        </p>
+        <p>
+          En profilbild beskärs och krymps i din webbläsare innan den sparas, så
+          originalet och eventuell platsinformation i det lämnar aldrig din
+          enhet. Bara du kan se bilden, och den skickas inte till Gemini. Du kan
+          ta bort den när du vill.
+        </p>
+        <p>
+          Undvik känsliga uppgifter som personnummer eller hälsouppgifter i CV:t
+          och i Om mig.
         </p>
       </LegalSection>
 
@@ -173,7 +193,7 @@ export function PrivacyPolicy() {
             <Link href="/settings">Inställningar</Link>.
           </li>
           <li>
-            <strong>Rättelse:</strong> ändra sökprofiler och Om mig i appen.
+            <strong>Rättelse:</strong> ändra sökprofiler, CV och Om mig i appen.
             Kontakta oss för att ändra något annat.
           </li>
           <li>

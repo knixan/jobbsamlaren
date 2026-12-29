@@ -25,12 +25,13 @@ const NEEDS_PROFILE: AiRequirement = {
 };
 
 /**
- * Det som saknas för AI-ranka och Personligt brev, eller null om funktionen
+ * Det som saknas för AI-ranka, CV-import och Personligt brev, eller null om funktionen
  * går att använda. Servern kontrollerar samma sak igen vid anropet.
  */
 export function aiRequirements({ hasGeminiKey, hasUserProfile }: AiReadiness) {
   return {
     classify: hasGeminiKey ? null : NEEDS_KEY,
+    importCv: hasGeminiKey ? null : NEEDS_KEY,
     coverLetter: !hasGeminiKey
       ? NEEDS_KEY
       : hasUserProfile

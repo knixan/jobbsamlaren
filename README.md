@@ -61,7 +61,23 @@ eller avvisa. Ingen profil skapas utan att du godkänner den.
 Jobben hämtas inte direkt för de här profilerna. Tryck på _Hämta nya jobb_ när
 profilen är skapad, eller vänta till nästa dagliga hämtning.
 
-CV:t sparas aldrig. Texten skickas till Gemini för analys och kastas sedan.
+Filen sparas aldrig. Texten skickas till Gemini för analys och kastas sedan.
+
+### Skapa ett CV och spara det som PDF (valfritt)
+
+Under **CV och brev** fyller du i dina uppgifter en gång. Välj mellan fem mallar
+och valfri färg; förhandsvisningen ändras direkt. Tryck på **Spara** för att spara
+CV:t i appen, så kan du ändra det senare.
+
+Har du redan ett CV trycker du på **Ladda upp gammalt CV** (PDF eller TXT, högst
+4 MB), så fyller AI i formuläret. Det kräver din Gemini-nyckel. Filen sparas inte,
+och inget i ditt sparade CV ändras förrän du trycker Spara.
+
+Du kan också lägga till en profilbild (JPG, PNG eller WebP, högst 15 MB). Den
+beskärs och krymps i webbläsaren innan den sparas.
+
+**Spara som PDF** öppnar webbläsarens utskriftsruta. Välj _Spara som PDF_ som
+skrivare.
 
 ### 4. Hämta jobb
 
@@ -390,6 +406,12 @@ konto. Med Resend: verifiera domänen i `EMAIL_FROM` och prova Glömt lösenord.
 Ladda upp ett CV (PDF/TXT) under _Sökprofiler → Skapa från CV_. Gemini
 analyserar texten och föreslår sökprofiler baserat på roller, kompetenser och
 erfarenhet. Inga profiler skapas utan godkännande. Filen sparas inte.
+
+## CV-mallar
+
+Sidan `/documents` sparar ett CV per användare i tabellen `cv`. Mallarna ligger i
+`src/components/documents/document.css` och används både i förhandsvisningen och i
+utskriften. PDF:en skapas i webbläsaren och sparas inte.
 
 ## Projektstruktur
 

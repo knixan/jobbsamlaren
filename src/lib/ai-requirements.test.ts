@@ -10,6 +10,7 @@ describe("krav för AI-funktionerna", () => {
     });
 
     expect(result.classify?.href).toBe("/settings");
+    expect(result.importCv?.href).toBe("/settings");
     expect(result.coverLetter?.href).toBe("/settings");
   });
 
@@ -26,6 +27,6 @@ describe("krav för AI-funktionerna", () => {
   it("kräver inget när allt finns", () => {
     expect(
       aiRequirements({ hasGeminiKey: true, hasUserProfile: true }),
-    ).toEqual({ classify: null, coverLetter: null });
+    ).toEqual({ classify: null, importCv: null, coverLetter: null });
   });
 });

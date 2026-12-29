@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getCvPhoto } from "@/data/cv-photo";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -11,6 +12,8 @@ export async function getAccountExport(userId: string) {
   const [
     user,
     userProfile,
+    cv,
+    cvPhoto,
     searchProfiles,
     jobMatches,
     jobSiteLinks,
@@ -47,6 +50,17 @@ export async function getAccountExport(userId: string) {
         updatedAt: true,
       },
     }),
+    prisma.cv.findUnique({
+      where: { userId },
+      select: {
+        content: true,
+        template: true,
+        accentColor: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
+    getCvPhoto(userId),
     prisma.searchProfile.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
@@ -145,6 +159,14 @@ export async function getAccountExport(userId: string) {
     exportedAt: new Date().toISOString(),
     account: user,
     aboutMe: userProfile,
+    cv,
+    // En data-URL går att klistra in i webbläsaren för att se bilden.
+    cvPhoto: cvPhoto
+      ? {
+          image: `data:image/jpeg;base64,${Buffer.from(cvPhoto.data).toString("base64")}`,
+          updatedAt: cvPhoto.updatedAt,
+        }
+      : null,
     searchProfiles: searchProfiles.map(({ sources, ...profile }) => ({
       ...profile,
       sources: sources.map((source) => source.jobSource.name),

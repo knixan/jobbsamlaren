@@ -156,6 +156,8 @@ model User {
   userProfile      UserProfile?
   jobSiteLinks     JobSiteLink[]
   jobApplications  JobApplication[]
+  cv               Cv?
+  cvPhoto          CvPhoto?
 
   @@unique([email])
   @@map("user")
@@ -289,6 +291,35 @@ model JobApplication {
   /// Samma skäl som JobMatch: annonser som raderas sätter jobId till null.
   @@index([jobId])
   @@map("job_application")
+}
+
+/// Användarens CV på sidan CV och brev. Ett per användare. Uppladdade CV-filer
+/// sparas aldrig, bara det användaren själv sparar i formuläret.
+model Cv {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  /// Innehållet enligt cvContentSchema. Valideras både när det sparas och läses.
+  content     Json
+  /// Mallens id i src/lib/document-design.ts.
+  template    String
+  /// Hexfärg, t.ex. #1f3a5f.
+  accentColor String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cv")
+}
+
+/// Profilbilden i CV:t. Egen tabell så att bilden bara läses när den visas.
+/// Alltid JPG, 600 x 600 pixlar och högst 300 kB (src/lib/validation/cv-photo.ts).
+model CvPhoto {
+  userId    String   @id
+  data      Bytes
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cv_photo")
 }
 
 model Verification {
