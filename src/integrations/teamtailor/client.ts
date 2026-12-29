@@ -63,6 +63,16 @@ export const teamtailorHitSchema = z.object({
 export type TeamtailorHit = z.infer<typeof teamtailorHitSchema>;
 export type TeamtailorSite = (typeof TEAMTAILOR_SITES)[number];
 
+const addressSchema = z
+  .object({
+    addressLocality: z.string().nullish(),
+    addressRegion: z.string().nullish(),
+    addressCountry: z
+      .union([z.string(), z.object({ name: z.string().optional() })])
+      .nullish(),
+  })
+  .optional();
+
 const jobPostingSchema = z.object({
   "@type": z.literal("JobPosting"),
   title: z.string().min(1),
@@ -74,54 +84,67 @@ const jobPostingSchema = z.object({
   hiringOrganization: z.object({ name: z.string().min(1) }).optional(),
   jobLocation: z
     .union([
-      z.object({
-        address: z
-          .object({
-            addressLocality: z.string().nullish(),
-            addressRegion: z.string().nullish(),
-            addressCountry: z
-              .union([z.string(), z.object({ name: z.string().optional() })])
-              .optional(),
-          })
-          .optional(),
-      }),
-      z.array(
-        z.object({
-          address: z
-            .object({
-              addressLocality: z.string().nullish(),
-              addressRegion: z.string().nullish(),
-            })
-            .optional(),
-        }),
-      ),
+      z.object({ address: addressSchema }),
+      z.array(z.object({ address: addressSchema })),
     ])
     .optional(),
 });
+
+/**
+ * Bolagets JSON Feed på /jobs.json. Posterna valideras en och en, så att en
+ * trasig annons inte tar med sig resten av bolaget.
+ */
+const feedSchema = z.object({
+  next_url: z.string().nullish(),
+  items: z.array(z.unknown()),
+});
+
+const feedItemSchema = z.object({
+  url: httpUrlSchema,
+  _jobposting: jobPostingSchema,
+});
+
+type FeedItem = z.infer<typeof feedItemSchema>;
+
+/** 100 annonser per sida. Det största bolaget, Uniflex, har runt 180. */
+const MAX_FEED_PAGES = 15;
+
+/** En annons i /jobs.md: "- [Titel](url) — Ort, Ort · Avdelning". */
+const CARD_LINE = /^- \[(.*)\]\((https:\/\/[^)\s]+)\)(?: — (.*))?$/gm;
+const MORE_RESULTS = /^_More results: (https:\/\/\S+?)_\s*$/m;
 
 export async function searchTeamtailorSite(
   site: TeamtailorSite,
   options: { keywords: string[]; locations: string[] },
 ) {
-  const urls = await findMatchingJobUrls(site, options);
-  const hits: TeamtailorHit[] = [];
+  const [items, cardTexts] = await Promise.all([
+    fetchFeedItems(site),
+    fetchCardTexts(site),
+  ]);
 
-  for (let index = 0; index < urls.length; index += 5) {
-    const batch = urls.slice(index, index + 5);
-    const results = await Promise.all(batch.map((url) => fetchJob(site, url)));
-    hits.push(...results.filter((hit): hit is TeamtailorHit => hit !== null));
-  }
+  const hits = items
+    .filter((item) => {
+      // Kortet har avdelningen ("Lager & logistik") och orterna som bolaget
+      // visar, flödet har alla orter även när kortet säger "Flera platser".
+      const text = [
+        cardTexts.get(item.url),
+        item._jobposting.title,
+        ...placesOf(item._jobposting),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase("sv-SE");
+      return matchesProfile(text, options);
+    })
+    .map((item) => toHit(site, item));
 
   return { hits };
 }
 
-/** 20 jobb per sida. Uniflex har runt tio sidor. */
-const MAX_LIST_PAGES = 15;
-
 /**
  * Domänerna som bolagets annonser får ligga på: sajtens egen och eventuella
- * systersajter. En länk till någon annan domän följs aldrig, så att en ändrad
- * eller kapad listsida inte kan få servern att hämta godtyckliga adresser.
+ * systersajter. En annons på någon annan domän tas aldrig med, så att ett
+ * ändrat eller kapat flöde inte kan peka användaren vart som helst.
  */
 function allowedHosts(site: TeamtailorSite) {
   return new Set([
@@ -130,75 +153,111 @@ function allowedHosts(site: TeamtailorSite) {
   ]);
 }
 
-async function findMatchingJobUrls(
-  site: TeamtailorSite,
-  options: { keywords: string[]; locations: string[] },
-) {
-  const { baseUrl } = site;
+/** Annonsens adress, eller null om den inte är en annons hos bolaget. */
+function jobUrl(value: string, hosts: Set<string>) {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !hosts.has(url.hostname)) return null;
+  // Annonser på andra språk ligger under t.ex. /da/jobs/ eller /en-GB/jobs/.
+  if (!url.pathname.includes("/jobs/")) return null;
+  return url.toString();
+}
+
+async function fetchFeedItems(site: TeamtailorSite) {
   const hosts = allowedHosts(site);
-  const urls = new Set<string>();
-  const seen = new Set<string>();
-  for (let page = 1; page <= MAX_LIST_PAGES; page += 1) {
-    // /jobs/show_more?page=N skickar en omdirigering hit, så vi går direkt.
-    const path = page === 1 ? "/jobs" : `/jobs?page=${page}`;
-    const response = await fetch(new URL(path, baseUrl), requestOptions());
+  const items = new Map<string, FeedItem>();
+  let posts = 0;
+  let readable = 0;
+  const accept = "application/feed+json, application/json";
+  await fetchPages(site, "/jobs.json", accept, (body) => {
+    const feed = feedSchema.parse(JSON.parse(body));
+    posts += feed.items.length;
+    for (const raw of feed.items) {
+      const parsed = feedItemSchema.safeParse(raw);
+      if (!parsed.success) continue;
+      readable += 1;
+      const url = jobUrl(parsed.data.url, hosts);
+      if (url && !items.has(url)) items.set(url, { ...parsed.data, url });
+    }
+    return feed.items.length > 0 ? feed.next_url : null;
+  });
+  // Har Teamtailor bytt format ska bolaget räknas som nere. Annars ser det ut
+  // som att bolaget saknar jobb, och olästa matchningar städas bort efter en
+  // vecka.
+  if (posts > 0 && readable === 0) {
+    throw new Error("Teamtailor-flödet hade inga annonser som gick att läsa.");
+  }
+  return [...items.values()];
+}
+
+/** Kortets text per annonsadress, i gemener. */
+async function fetchCardTexts(site: TeamtailorSite) {
+  const hosts = allowedHosts(site);
+  const texts = new Map<string, string>();
+  await fetchPages(site, "/jobs.md", "text/markdown", (body) => {
+    let lines = 0;
+    for (const [, title, href, details] of body.matchAll(CARD_LINE)) {
+      lines += 1;
+      const url = href ? jobUrl(href, hosts) : null;
+      if (!url || texts.has(url)) continue;
+      texts.set(
+        url,
+        cleanHtml(`${title} ${details ?? ""}`).toLocaleLowerCase("sv-SE"),
+      );
+    }
+    return lines > 0 ? body.match(MORE_RESULTS)?.[1] : null;
+  });
+  return texts;
+}
+
+/**
+ * Hämtar sida efter sida. `readPage` läser en sida och returnerar adressen
+ * till nästa. Nästa sida hämtas bara från sajtens egen värd, aldrig två
+ * gånger och högst MAX_FEED_PAGES sidor, så att ett flöde inte kan skicka
+ * servern till andra adresser eller runt i en slinga.
+ */
+async function fetchPages(
+  site: TeamtailorSite,
+  path: string,
+  accept: string,
+  readPage: (body: string) => string | null | undefined,
+) {
+  const host = new URL(site.baseUrl).hostname;
+  const visited = new Set<string>();
+  let url: URL | null = new URL(path, site.baseUrl);
+  for (let page = 0; url && page < MAX_FEED_PAGES; page += 1) {
+    visited.add(url.toString());
+    const response = await fetch(url, requestOptions(accept));
     if (!response.ok) {
-      if (page > 1 && response.status === 404) break;
       throw new Error(`Teamtailor svarade med status ${response.status}.`);
     }
-
-    const html = await response.text();
-    let newJobsOnPage = 0;
-    const links = [
-      ...html.matchAll(
-        /<a[^>]*href="([^"]*\/jobs\/[^"?#]+)"[^>]*>([\s\S]*?)<\/a>/gi,
-      ),
-    ];
-    for (const [index, match] of links.entries()) {
-      const href = match[1];
-      if (!href) continue;
-      let parsed: URL;
-      try {
-        parsed = new URL(href, baseUrl);
-      } catch {
-        continue;
-      }
-      if (parsed.protocol !== "https:" || !hosts.has(parsed.hostname)) {
-        continue;
-      }
-      const url = parsed.toString();
-      if (seen.has(url)) continue;
-      seen.add(url);
-      newJobsOnPage += 1;
-      if (matchesProfile(cardText(html, match, links[index + 1]), options)) {
-        urls.add(url);
-      }
-    }
-    // Teamtailor svarar med en tom sida efter den sista. En sida utan
-    // matchande jobb betyder inte att listan är slut, men en sida utan nya
-    // jobb gör det (då upprepar sajten sig).
-    if (newJobsOnPage === 0) break;
+    url = nextPageUrl(readPage(await response.text()), host, visited);
   }
-  return [...urls];
+}
+
+function nextPageUrl(
+  value: string | null | undefined,
+  host: string,
+  visited: Set<string>,
+) {
+  if (!value) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== host) return null;
+  return visited.has(url.toString()) ? null : url;
 }
 
 /**
- * Länkens text och det som följer fram till nästa jobblänk. Vissa sajter
- * (Ants, Jurek) har orten i länken, andra (Skill) i en rad under.
- * Det som följer länken begränsas så att sista kortet inte tar med
- * sidfoten. Länken själv tas alltid med hel, den kan vara lång.
- */
-function cardText(html: string, link: RegExpExecArray, next?: RegExpExecArray) {
-  const start = link.index;
-  const linkEnd = start + link[0].length;
-  const end = Math.min(next?.index ?? html.length, linkEnd + 1_000);
-  const card = html.slice(start, end).split(/<\/li>/i)[0] ?? "";
-  return cleanHtml(card).toLocaleLowerCase("sv-SE");
-}
-
-/**
- * Kortets text (titel och ort) mot profilen. Roller matchas med synonymer, så
- * "Frontendutvecklare" hittar "Frontend Developer".
+ * Kortets text (titel, ort och avdelning) mot profilen. Roller matchas med
+ * synonymer, så "Frontendutvecklare" hittar "Frontend Developer".
  */
 export function matchesProfile(
   text: string,
@@ -211,39 +270,32 @@ export function matchesProfile(
   return keywordMatch && locationMatch;
 }
 
-async function fetchJob(site: TeamtailorSite, url: string) {
-  const response = await fetch(url, requestOptions());
-  if (!response.ok) return null;
-  const html = await response.text();
-  const script = html.match(
-    /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i,
-  )?.[1];
-  if (!script) return null;
+type JobPosting = z.infer<typeof jobPostingSchema>;
 
-  let json: unknown;
-  try {
-    json = JSON.parse(script);
-  } catch {
-    return null;
-  }
-  const parsed = jobPostingSchema.safeParse(json);
-  if (!parsed.success) return null;
-
-  const posting = parsed.data;
+/** Orter och regioner i annonsen, utan dubbletter. */
+function placesOf(posting: JobPosting) {
   const locations = Array.isArray(posting.jobLocation)
     ? posting.jobLocation
     : posting.jobLocation
       ? [posting.jobLocation]
       : [];
-  const location = locations
-    .flatMap(({ address }) =>
-      [address?.addressLocality, address?.addressRegion].filter(Boolean),
-    )
-    .filter((value, index, all) => all.indexOf(value) === index)
-    .join(", ");
+  const places = locations.flatMap(({ address }) => [
+    address?.addressLocality,
+    address?.addressRegion,
+  ]);
+  return [
+    ...new Set(places.filter((place): place is string => Boolean(place))),
+  ];
+}
+
+function toHit(site: TeamtailorSite, { url, _jobposting: posting }: FeedItem) {
+  const location = placesOf(posting).join(", ");
   const remote = posting.jobLocationType?.toUpperCase().includes("TELECOMMUTE");
 
   return teamtailorHitSchema.parse({
+    // Samma id som när annonserna skrapades från HTML, så att sparade jobb
+    // känns igen. Därför blir /da/jobs/1-x till "bs/1-x": det ser konstigt ut
+    // men får inte ändras utan en migrering av sparade jobb.
     id: `${new URL(site.baseUrl).hostname}:${new URL(url).pathname.slice("/jobs/".length)}`,
     url,
     title: posting.title,
@@ -260,10 +312,10 @@ async function fetchJob(site: TeamtailorSite, url: string) {
   });
 }
 
-function requestOptions(): RequestInit {
+function requestOptions(accept: string): RequestInit {
   return {
     headers: {
-      Accept: "text/html",
+      Accept: accept,
       "User-Agent": "Jobbsamlaren/1.0 (+https://www.jobbsamlaren.se)",
     },
     signal: AbortSignal.timeout(15_000),

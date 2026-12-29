@@ -49,11 +49,13 @@ describe("Teamtailor-synken", () => {
   });
 
   it("lyckas när bara några bolag är nere", async () => {
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
-      new URL(String(input)).hostname === "jobb.ants.se"
-        ? new Response("<main></main>")
-        : Promise.reject(new Error("nere")),
-    );
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      if (url.hostname !== "jobb.ants.se") throw new Error("nere");
+      return url.pathname === "/jobs.json"
+        ? Response.json({ items: [] })
+        : new Response("");
+    });
 
     await expect(
       syncTeamtailorForProfile("user-1", "profile-1"),

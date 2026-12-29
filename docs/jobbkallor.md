@@ -147,6 +147,17 @@ konflikter mellan maskinläsbara signaler och villkor. [Upphovsrättslagen, 15 a
 
 ## Teamtailor med konfiguration per sajt
 
+**Sedan 24 december 2026** hämtas Teamtailor-bolagen via `/jobs.json` (JSON
+Feed, sidas med `next_url`) och `/jobs.md` (en rad per annons med titel, orter
+och avdelning), inte via HTML-listor och JSON-LD per annons. Mätningen före
+bytet, på alla 14 bolag: samma annons-URL:er som HTML-listan, `_jobposting`
+identiskt med annonssidans JSON-LD i 19 av 19 jämförda annonser, och samma
+eller fler träffar för 12 testprofiler. Undantaget var 9 felträffar på "IT"
+som HTML-kortet gav, eftersom "On-site" matchar ordet. `jobs.rss` gav bara de första 100 posterna och
+ignorerade `?page=` (Centio: 100 av 111), så RSS valdes bort. Sajternas
+`/.well-known/api-catalog` listar `jobs.json` som maskinläsbart flöde. Det är
+underlag, inte en licens. Idén kom från en kommentar i [#19](https://github.com/knixan/jobbsamlaren/issues/19). [Klient](../src/integrations/teamtailor/client.ts) · [#78](https://github.com/knixan/jobbsamlaren/issues/78)
+
 Två RSS-sidor med `per_page=2` och `offset=0` respektive `offset=2`
 gav 200 och två poster per sida för var och en av de nio värdarna.
 Inga GUID upprepades mellan sidorna i stickprovet. Det UUID-formade

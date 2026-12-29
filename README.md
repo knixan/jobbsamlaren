@@ -217,13 +217,13 @@ Vid rotation:
 Varje sökprofil väljer vilka källor den ska söka i. Appen hämtar annonser från
 följande sidor och företag:
 
-| Källa                              | Vad som hämtas                                                 | Hur                      |
-| ---------------------------------- | -------------------------------------------------------------- | ------------------------ |
-| **Platsbanken**                    | Arbetsförmedlingens annonser från hela Sverige                 | Öppet API (JobTech)      |
-| **ITjobb.se**                      | IT-jobb, sökta efter profilens kategori och plats              | Scraper                  |
-| **Konsult- och bemanningsföretag** | Karriärsidorna hos 14 bolag som använder Teamtailor (se nedan) | Scraper (HTML + JSON-LD) |
-| **Sogeti / Capgemini**             | Lediga jobb hos Sogeti och Capgemini                           | Careergrains jobb-API    |
-| **Kommuner och regioner**          | Lediga jobb hos 30 kommuner och 13 regioner (se nedan)         | Scraper + Varbis RSS     |
+| Källa                              | Vad som hämtas                                                 | Hur                                      |
+| ---------------------------------- | -------------------------------------------------------------- | ---------------------------------------- |
+| **Platsbanken**                    | Arbetsförmedlingens annonser från hela Sverige                 | Öppet API (JobTech)                      |
+| **ITjobb.se**                      | IT-jobb, sökta efter profilens kategori och plats              | Scraper                                  |
+| **Konsult- och bemanningsföretag** | Karriärsidorna hos 14 bolag som använder Teamtailor (se nedan) | Publika flöden (`jobs.json` + `jobs.md`) |
+| **Sogeti / Capgemini**             | Lediga jobb hos Sogeti och Capgemini                           | Careergrains jobb-API                    |
+| **Kommuner och regioner**          | Lediga jobb hos 30 kommuner och 13 regioner (se nedan)         | Scraper + Varbis RSS                     |
 
 Konsult- och bemanningsföretagen som ingår: Job Solution, Nexer Tech Talent,
 Nexer Recruit, Ants, Amendo, Thalamus IT, Planima, Avaron, Poolia, Skill,
@@ -257,6 +257,31 @@ Nya källor läggs till som en ny mapp i `src/integrations/`. Nya Teamtailor-fö
 läggs till i `src/integrations/teamtailor/client.ts`, nya kommunsidor i
 `src/integrations/kommun/sites.ts` och nya Varbi-kunder i
 `src/integrations/varbi/employers.ts`.
+
+### Varför Teamtailor hämtas via jobs.json och jobs.md
+
+Varje Teamtailor-sida har två publika flöden: `/jobs.json` med annonsernas fält
+(titel, beskrivning, orter, datum, anställningsform) och `/jobs.md` med en rad
+per annons (titel, orter och avdelning). Appen läser båda, sida för sida.
+
+- **Färre anrop.** Förut lästes bolagens HTML-listor och sedan varje
+  annonssida för sig, 56–172 anrop per profil. Nu räcker 34, med samma fält.
+- **Samma eller fler träffar.** Många jobb hittas bara via avdelningen, t.ex.
+  truckförare under "Lager & logistik". Avdelningen saknas i `jobs.json` men
+  finns i `jobs.md`, så profilen matchas mot titel, orter och avdelning som
+  förut. Med orterna i `jobs.json` hittas också annonser som bara säger
+  "Flera platser".
+- **Inte RSS.** `jobs.rss` slutar vid de första 100 annonserna, så stora bolag
+  som Uniflex skulle tappa jobb.
+- **Inte hela annonstexten.** Att matcha nyckelorden mot hela annonsen gav upp
+  till tio gånger fler träffar, de flesta irrelevanta.
+- **Samma id som förut,** så jobb som redan sparats känns igen och inte
+  dubbleras.
+
+Svarar något av flödena med fel, eller går ingen annons i `jobs.json` att
+läsa, räknas bolaget som nere. Byter `jobs.md` format matchas annonserna på
+titel och ort i stället: hellre färre träffar än inga. Mätningarna bakom valet
+finns i `docs/jobbkallor.md`.
 
 ## Schemalagda sökningar
 
