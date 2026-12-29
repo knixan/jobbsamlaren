@@ -29,18 +29,18 @@ function renderEmail({ name, intro, buttonLabel, url, outro }: LayoutOptions) {
 
   const html = `<!doctype html>
 <html lang="sv">
-  <body style="margin:0;padding:24px;background:#faf8f7;font-family:Arial,Helvetica,sans-serif;color:#1d1b2f;">
+  <body style="margin:0;padding:24px;background:#f5f9ff;font-family:Arial,Helvetica,sans-serif;color:#0b2347;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;">
-      <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">jobb<span style="color:#7c3aed;">samlaren</span>.</p>
+      <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">jobb<span style="color:#1861bf;">samlaren</span>.</p>
       <p style="margin:0 0 16px;">Hej ${safeName}!</p>
       <p style="margin:0 0 24px;line-height:1.6;">${escapeHtml(intro)}</p>
       <p style="margin:0 0 24px;">
-        <a href="${safeUrl}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold;">${escapeHtml(buttonLabel)}</a>
+        <a href="${safeUrl}" style="display:inline-block;background:#1861bf;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold;">${escapeHtml(buttonLabel)}</a>
       </p>
-      <p style="margin:0 0 16px;line-height:1.6;color:#5b5870;font-size:14px;">${escapeHtml(outro)}</p>
-      <p style="margin:0;line-height:1.6;color:#5b5870;font-size:14px;">Fungerar inte knappen? Kopiera länken: <br><span style="word-break:break-all;">${safeUrl}</span></p>
-      <hr style="border:none;border-top:1px solid #eee;margin:24px 0;">
-      <p style="margin:0;color:#8a879a;font-size:12px;">Det här mejlet går inte att svara på. Frågor? Skriv till ${CONTACT_EMAIL}.</p>
+      <p style="margin:0 0 16px;line-height:1.6;color:#545d68;font-size:14px;">${escapeHtml(outro)}</p>
+      <p style="margin:0;line-height:1.6;color:#545d68;font-size:14px;">Fungerar inte knappen? Kopiera länken: <br><span style="word-break:break-all;">${safeUrl}</span></p>
+      <hr style="border:none;border-top:1px solid #d3e0f1;margin:24px 0;">
+      <p style="margin:0;color:#545d68;font-size:12px;">Det här mejlet går inte att svara på. Frågor? Skriv till ${CONTACT_EMAIL}.</p>
     </div>
   </body>
 </html>`;

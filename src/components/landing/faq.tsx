@@ -101,7 +101,7 @@ export function Faq() {
       <div className="flex flex-col items-center gap-3 text-center">
         <CircleHelpIcon
           aria-hidden="true"
-          className="size-9 stroke-[1.5] text-[#ffe9d6]"
+          className="size-9 stroke-[1.5] text-foreground"
         />
         <h2 id="faq-title" data-thread="faq-title" className="landing-heading">
           <span className="landing-title-line landing-title-fade">
@@ -122,7 +122,7 @@ export function Faq() {
         Hittar du inte svaret? Mejla{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="font-semibold text-foreground underline underline-offset-4 hover:text-brand-purple"
+          className="font-semibold text-foreground underline underline-offset-4 hover:text-brand-accent"
         >
           {CONTACT_EMAIL}
         </a>

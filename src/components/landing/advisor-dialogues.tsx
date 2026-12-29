@@ -127,18 +127,32 @@ export function AdvisorDialogues() {
           inte håller
         </span>
       </h2>
-      <p className="mt-2 max-w-[42rem] leading-[1.65] text-[#f0dfe6]">
+      <p className="mt-2 max-w-[42rem] leading-[1.65] text-foreground/85">
         En bra handledare kan göra stor skillnad. Tyvärr har inte alla
         handledare rätt kompetens för just dig! Samtalen nedan visar samtal
         tagna ur verkligheten från Rusta och Matcha.
       </p>
-      <p
-        data-thread="dialogues-text"
-        className="max-w-[42rem] leading-[1.65] text-[#f0dfe6]"
-      >
+      <p className="max-w-[42rem] leading-[1.65] text-foreground/85">
         Vill du ha ett bollplank? Sök en mentor med rätt kompetens via Rootr,
         där du också kan visa upp din portfolio. I Jobbsamlaren hittar du jobb
         som passar din kompetens och håller koll på vilka du har sökt.
+      </p>
+      <p
+        data-thread="dialogues-text"
+        className="max-w-[42rem] leading-[1.65] text-foreground/85"
+      >
+        Rootr är en plattform byggd för kandidaterna, där jobbsökandet ska vara
+        mer transparent och mindre ensamt. Det är också en bra jobbsida för
+        alla, med stort fokus på tech. Väl värd ett besök:{" "}
+        <a
+          href="https://rootr.se/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-foreground underline underline-offset-4 hover:text-brand-accent"
+        >
+          rootr.se
+          <span className="sr-only"> (öppnas i en ny flik)</span>
+        </a>
       </p>
       <div className="mb-6 mt-3 flex flex-wrap gap-3">
         <a

@@ -55,7 +55,7 @@ export async function SiteFooter({ compact = false }: { compact?: boolean }) {
           <p className="inline-flex items-center gap-2 font-medium text-foreground">
             <HeartHandshakeIcon
               aria-hidden="true"
-              className="size-4 shrink-0 text-brand-purple"
+              className="size-4 shrink-0 text-brand-accent"
             />
             Ideellt arbete för alla som kämpar med att få ett jobb!
           </p>
@@ -65,7 +65,7 @@ export async function SiteFooter({ compact = false }: { compact?: boolean }) {
               href="https://kodochdesign.se"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-brand-purple"
+              className="font-medium text-foreground underline underline-offset-4 hover:text-brand-accent"
             >
               Josefine Eriksson
               <span className="sr-only"> (öppnas i en ny flik)</span>
@@ -82,7 +82,7 @@ export async function SiteFooter({ compact = false }: { compact?: boolean }) {
               "mt-1 self-start",
             )}
           >
-            <HeartIcon aria-hidden="true" className="text-brand-purple" />
+            <HeartIcon aria-hidden="true" className="text-brand-accent" />
             Stöd Jobbsamlaren via PayPal
             <span className="sr-only"> (öppnas i en ny flik)</span>
           </a>

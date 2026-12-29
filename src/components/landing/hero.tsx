@@ -29,7 +29,7 @@ export function Hero() {
         <GoldenThread />
         <section className="landing-hero relative grid min-h-[38rem] grid-cols-[minmax(0,1fr)] items-center gap-2 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           <div className="relative z-10 flex min-w-0 flex-col items-start py-10 lg:py-14">
-            <p className="mb-4 text-sm font-medium text-[#f3b9a6]">
+            <p className="mb-4 text-sm font-medium text-foreground/90">
               Smartare jobbsökning, utan brus
             </p>
             <h1 className="landing-title">
@@ -40,7 +40,7 @@ export function Hero() {
               <span className="landing-title-line">till dig.</span>
               <TitleArrow />
             </h1>
-            <p className="mb-7 mt-6 max-w-[28rem] text-base leading-[1.6] text-[#f0dfe6]">
+            <p className="mb-7 mt-6 max-w-[28rem] text-base leading-[1.6] text-foreground/85">
               Skapa flera sökprofiler, hitta relevanta jobb och markera dem du
               sökt. Med din egen Gemini-nyckel kan du också analysera ditt CV
               och anpassa personliga brev.
@@ -67,7 +67,7 @@ export function Hero() {
               width={1375}
               height={1144}
               sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, (min-width: 640px) 680px, 100vw"
-              className="relative h-auto w-full drop-shadow-[0_35px_45px_rgba(12,4,18,0.38)]"
+              className="relative h-auto w-full drop-shadow-[0_35px_45px_rgba(0,14,38,0.45)]"
               preload
             />
           </div>
@@ -101,9 +101,9 @@ function TitleArrow() {
           x2="20"
           y2="200"
         >
-          <stop offset="0" stopColor="#ffe6d6" />
-          <stop offset="0.45" stopColor="#f7a9a8" />
-          <stop offset="1" stopColor="#dd9bea" />
+          <stop offset="0" stopColor="#ffe08a" />
+          <stop offset="0.45" stopColor="#fcc848" />
+          <stop offset="1" stopColor="#f7bd2c" />
         </linearGradient>
       </defs>
       <path

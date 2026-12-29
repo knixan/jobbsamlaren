@@ -11,8 +11,19 @@ export const primaryCta = cn(
   "landing-cta gap-2 sm:gap-3",
 );
 
+/** Ljus kant på den mörka ytan, lika i ljust och mörkt läge. */
+const lightOutline =
+  "border-white/70 bg-transparent hover:bg-white/10 dark:border-white/70 dark:bg-transparent dark:hover:bg-white/10";
+
 export const outlineCta = cn(
   buttonVariants({ size: "lg", variant: "outline" }),
   ctaSize,
-  "gap-2.5 border-[#e9b3cf]/60 bg-transparent hover:bg-white/10 dark:border-[#e9b3cf]/60 dark:bg-transparent dark:hover:bg-white/10",
+  "gap-2.5",
+  lightOutline,
+);
+
+/** Kantknappen i det publika sidhuvudet. */
+export const outlineHeaderLink = cn(
+  buttonVariants({ variant: "outline" }),
+  lightOutline,
 );

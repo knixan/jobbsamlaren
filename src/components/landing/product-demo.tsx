@@ -74,9 +74,21 @@ export function ProductDemo() {
   return (
     <section
       aria-labelledby="example-profiles-title"
-      className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,4fr)] xl:gap-6"
+      className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,4fr)] xl:grid-rows-[auto_1fr] xl:gap-x-6 xl:gap-y-0"
     >
-      <div className="flex flex-col gap-4 md:max-xl:flex-row-reverse md:max-xl:items-end md:max-xl:justify-between xl:pt-2">
+      {/* Avståndet under texten ger guldtråden plats att gå mellan den och kortet.
+          På mobil korsar tråden texten, så där är den ett kort som döljer tråden. */}
+      <p className="max-w-[62ch] text-pretty leading-7 text-muted-foreground max-md:mb-4 max-md:max-w-none max-md:rounded-3xl max-md:border max-md:bg-card max-md:p-5 xl:col-start-2 xl:mb-16 xl:pl-24">
+        Platsbanken låter dig redan söka bland alla jobb. Problemet är inte att
+        hitta annonser, utan att det är för många som inte passar.{" "}
+        <strong className="mt-1 block font-semibold text-foreground">
+          I Jobbsamlaren beskriver du en gång vad du söker i dina olika
+          sökprofiler, och sedan ser du bara det som är relevant, samlat från
+          flera källor.
+        </strong>
+      </p>
+
+      <div className="flex flex-col gap-4 md:max-xl:flex-row-reverse md:max-xl:items-end md:max-xl:justify-between xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:pt-24">
         <figure
           data-thread="map"
           className="landing-map mx-auto mb-3 w-full max-w-md md:max-xl:mx-0 md:max-xl:-mb-5 xl:-ml-6 xl:mb-6 xl:w-[25rem] 2xl:-ml-16 2xl:w-[28rem] xl:max-w-none"
@@ -106,7 +118,7 @@ export function ProductDemo() {
 
       <div
         data-thread="demo"
-        className="landing-demo-frame grid min-w-0 gap-3 p-3 xl:mt-24 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-4"
+        className="landing-demo-frame grid min-w-0 gap-3 p-3 xl:col-start-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-4"
       >
         <Card size="sm" className="landing-demo-panel min-w-0">
           <CardHeader className="grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 has-data-[slot=card-action]:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -193,7 +205,7 @@ export function ProductDemo() {
                         {match.company} · {match.location} · {match.source}
                       </p>
                     </div>
-                    <Badge>
+                    <Badge className="bg-success">
                       <SparklesIcon
                         data-icon="inline-start"
                         aria-hidden="true"

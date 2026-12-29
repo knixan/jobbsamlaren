@@ -27,7 +27,7 @@ export function GlobalErrorView({ retry }: GlobalErrorViewProps) {
     <html lang="sv" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center font-sans text-foreground antialiased">
         <title>Något gick fel | Jobbsamlaren</title>
-        <p className="text-sm font-semibold text-brand-purple">Fel</p>
+        <p className="text-sm font-semibold text-brand-accent">Fel</p>
         <h1 className="font-heading text-3xl font-bold tracking-tight">
           Något gick fel
         </h1>

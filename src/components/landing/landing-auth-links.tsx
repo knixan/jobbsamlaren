@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
-import { outlineCta, primaryCta } from "@/components/landing/cta-styles";
+import {
+  outlineCta,
+  outlineHeaderLink,
+  primaryCta,
+} from "@/components/landing/cta-styles";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/session";
 
@@ -9,7 +13,7 @@ import { getCurrentUser } from "@/lib/session";
 export async function LandingHeaderLink() {
   const user = await getCurrentUser();
   return user ? (
-    <Link className={buttonVariants({ variant: "outline" })} href="/dashboard">
+    <Link className={outlineHeaderLink} href="/dashboard">
       Till mina jobb
     </Link>
   ) : (
@@ -20,7 +24,7 @@ export async function LandingHeaderLink() {
 export function SignedOutHeaderLink() {
   return (
     <nav aria-label="Konto" className="flex items-center gap-2">
-      <Link className={buttonVariants({ variant: "outline" })} href="/sign-in">
+      <Link className={outlineHeaderLink} href="/sign-in">
         Logga in
       </Link>
       <Link className={buttonVariants()} href="/sign-up">

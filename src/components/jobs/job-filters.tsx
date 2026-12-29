@@ -84,7 +84,7 @@ export function JobFilters({ filters, sources }: JobFiltersProps) {
       onSubmit={handleSubmit}
       role="search"
       aria-label="Filtrera jobb"
-      className="grid gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-[0_12px_35px_-28px_rgba(47,37,75,0.5)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]"
+      className="grid gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-[0_12px_35px_-28px_rgba(11,35,71,0.5)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]"
     >
       <Field>
         <FieldLabel htmlFor="filter-q">Sök titel eller företag</FieldLabel>

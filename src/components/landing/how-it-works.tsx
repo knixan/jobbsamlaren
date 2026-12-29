@@ -134,7 +134,7 @@ export function HowItWorks() {
                   <li key={label} className="flex items-start gap-2">
                     <CheckIcon
                       aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0 text-brand-purple"
+                      className="mt-0.5 size-4 shrink-0 text-success"
                     />
                     {label}
                   </li>
@@ -203,7 +203,7 @@ export function HowItWorks() {
             <CardFooter className="items-start gap-2 border-t-0 bg-transparent pt-0">
               <LinkIcon
                 aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-brand-purple"
+                className="mt-0.5 size-4 shrink-0 text-brand-accent"
               />
               <p className="leading-6 text-muted-foreground">
                 <strong className="font-semibold text-foreground">
