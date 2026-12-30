@@ -28,7 +28,7 @@ const features: { title: string; description: string; icon: LucideIcon }[] = [
   },
   {
     title: "Personliga brev",
-    description: `Låt AI skriva ett utkast till jobbet du vill söka, eller skriv helt själv. Du ändrar texten som du vill och kan spara upp till ${MAX_COVER_LETTERS} brev.`,
+    description: `Låt AI skriva ett utkast utifrån ditt CV och annonsen, eller skriv helt själv. Du ändrar texten som du vill och kan spara upp till ${MAX_COVER_LETTERS} brev.`,
     icon: PenLineIcon,
   },
   {

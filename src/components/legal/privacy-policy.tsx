@@ -96,8 +96,9 @@ export function PrivacyPolicy() {
           brevet skickas annonsen, Om mig och delar av ditt sparade CV till
           Gemini: namn, yrkestitel, presentation, erfarenhet, utbildning,
           projekt, kompetenser och språk. CV:ts fält för e-post, telefon, ort,
-          länkar och Övrigt skickas inte. Det du sedan ändrar i texten, och brev
-          du skriver själv, skickas inte dit.
+          länkar och Övrigt skickas inte, men skriver du sådant i något av de
+          andra fälten följer det med. Det du sedan ändrar i texten, och brev du
+          skriver själv, skickas inte dit.
         </p>
         <p>
           En profilbild beskärs och krymps i din webbläsare innan den sparas, så

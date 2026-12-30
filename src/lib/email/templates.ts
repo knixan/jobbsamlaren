@@ -81,7 +81,7 @@ export function deleteAccountEmail(name: string, url: string): EmailContent {
     ...renderEmail({
       name,
       intro:
-        "Du har bett om att radera ditt konto. När du bekräftar tas kontot och all data bort permanent: sökprofiler, Om mig, jobbmatchningar, jobbsidor och Gemini-nyckel. Du behöver vara inloggad i samma webbläsare när du klickar. Länken gäller i 24 timmar.",
+        "Du har bett om att radera ditt konto. När du bekräftar tas kontot och all data bort permanent: sökprofiler, Om mig, CV och profilbild, personliga brev, jobbmatchningar, jobbsidor och Gemini-nyckel. Du behöver vara inloggad i samma webbläsare när du klickar. Länken gäller i 24 timmar.",
       buttonLabel: "Radera mitt konto",
       url,
       outro:

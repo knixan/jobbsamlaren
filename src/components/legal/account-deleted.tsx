@@ -12,8 +12,9 @@ export function AccountDeleted() {
       </h1>
       <p className="leading-7 text-muted-foreground">
         Kontot och all data som hörde till det är borttagna: sökprofiler, Om
-        mig, jobbmatchningar, jobbsidor, AI-anrop och Gemini-nyckel. Tack för
-        att du använde Jobbsamlaren, och lycka till med jobbsökandet!
+        mig, CV och profilbild, personliga brev, jobbmatchningar, jobbsidor,
+        AI-anrop och Gemini-nyckel. Tack för att du använde Jobbsamlaren, och
+        lycka till med jobbsökandet!
       </p>
       <Link href="/" className={buttonVariants()}>
         Till startsidan

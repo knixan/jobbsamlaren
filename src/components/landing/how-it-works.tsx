@@ -37,7 +37,7 @@ import { TEAMTAILOR_SITES } from "@/integrations/teamtailor/client";
 const aiFeatures = [
   "Matchningspoäng med förklaring",
   "Förslag på sökprofiler från ditt CV",
-  "Utkast till personliga brev",
+  "Utkast till personliga brev utifrån ditt CV",
 ];
 
 const sourceGroups = [
