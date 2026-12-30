@@ -21,8 +21,9 @@ export function AccountDataCard() {
         <CardTitle>Dina data</CardTitle>
         <CardDescription>
           Ladda ner allt vi har sparat om dig som en JSON-fil: konto,
-          sökprofiler, Om mig, CV och profilbild, jobbmatchningar, jobbsidor och
-          inloggningar. Gemini-nyckeln och lösenordet ingår aldrig. Läs mer i{" "}
+          sökprofiler, Om mig, CV och profilbild, personliga brev,
+          jobbmatchningar, jobbsidor och inloggningar. Gemini-nyckeln och
+          lösenordet ingår aldrig. Läs mer i{" "}
           <Link
             href="/privacy"
             className="font-medium text-foreground underline underline-offset-4"

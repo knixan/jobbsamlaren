@@ -75,7 +75,7 @@ model SearchProfileSource {
 }
 
 model Job {
-  id             String        @id @default(cuid())
+  id             String           @id @default(cuid())
   sourceId       String
   externalId     String
   title          String
@@ -85,14 +85,15 @@ model Job {
   url            String
   employmentType String?
   /// Källans arbetsform. AI:ns bedömning sparas per matchning, aldrig här.
-  workplaceType  WorkplaceType @default(UNKNOWN)
+  workplaceType  WorkplaceType    @default(UNKNOWN)
   publishedAt    DateTime?
   expiresAt      DateTime?
-  firstSeenAt    DateTime      @default(now())
-  lastSeenAt     DateTime      @default(now())
-  source         JobSource     @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  firstSeenAt    DateTime         @default(now())
+  lastSeenAt     DateTime         @default(now())
+  source         JobSource        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   matches        JobMatch[]
   applications   JobApplication[]
+  coverLetters   CoverLetter[]
 
   @@unique([sourceId, externalId])
   @@index([publishedAt])
@@ -158,6 +159,7 @@ model User {
   jobApplications  JobApplication[]
   cv               Cv?
   cvPhoto          CvPhoto?
+  coverLetters     CoverLetter[]
 
   @@unique([email])
   @@map("user")
@@ -320,6 +322,33 @@ model CvPhoto {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("cv_photo")
+}
+
+/// Sparade personliga brev, högst tre per användare. Sparas bara när användaren
+/// trycker Spara. Att ersätta ett brev är att skriva över raden.
+model CoverLetter {
+  id          String   @id @default(cuid())
+  userId      String
+  /// Plats 1 till 3. Unik per användare, så att taket håller även när två
+  /// flikar sparar samtidigt.
+  slot        Int
+  /// Annonsen som brevet skrevs till. Null för egna brev och när annonsen
+  /// städats bort.
+  jobId       String?
+  title       String
+  body        String   @db.Text
+  /// Mallens id i src/lib/document-design.ts.
+  template    String
+  /// Hexfärg, t.ex. #1f3a5f.
+  accentColor String
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job         Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, slot])
+  /// Samma skäl som JobMatch: annonser som raderas sätter jobId till null.
+  @@index([jobId])
+  @@map("cover_letter")
 }
 
 model Verification {

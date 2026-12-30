@@ -153,6 +153,7 @@ export function JobCard({
               jobId={match.jobId}
               searchProfileId={match.searchProfileId}
               jobTitle={job.title}
+              company={job.company}
               requirements={aiRequirements}
             />
           )}

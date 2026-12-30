@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 
+import {
+  DocumentHeader,
+  DocumentLink,
+  hasText,
+} from "@/components/documents/document-header";
 import { DocumentSheet } from "@/components/documents/document-sheet";
-import { formatCvPeriod, formatCvUrl } from "@/lib/cv-format";
+import { formatCvPeriod } from "@/lib/cv-format";
 import type { DocumentDesign } from "@/lib/document-design";
 import type { CvContent } from "@/lib/validation/cv-document";
 
@@ -21,10 +26,6 @@ export function CvDocument({
   design,
   photoUrl = null,
 }: CvDocumentProps) {
-  const contact = [content.email, content.phone, content.location].filter(
-    hasText,
-  );
-  const links = content.links.filter(({ url }) => hasText(url));
   const experience = content.experience.filter((item) =>
     [item.title, item.employer, item.description].some(hasText),
   );
@@ -39,31 +40,7 @@ export function CvDocument({
 
   return (
     <DocumentSheet design={design}>
-      <header className="doc-header">
-        {photoUrl ? (
-          // Privat bild i rätt storlek, så bildoptimeringen behövs inte.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="doc-photo" src={photoUrl} alt="Profilbild" />
-        ) : null}
-        <div className="doc-header-text">
-          <h1 className="doc-name">{content.name}</h1>
-          {hasText(content.headline) ? (
-            <p className="doc-headline">{content.headline}</p>
-          ) : null}
-          {contact.length > 0 || links.length > 0 ? (
-            <ul className="doc-contact">
-              {contact.map((text) => (
-                <li key={text}>{text}</li>
-              ))}
-              {links.map(({ id, url }) => (
-                <li key={id}>
-                  <DocumentLink url={url} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </header>
+      <DocumentHeader sender={content} photoUrl={photoUrl} />
 
       <div className="doc-columns">
         <div className="doc-main">
@@ -153,10 +130,6 @@ export function CvDocument({
   );
 }
 
-function hasText(text: string) {
-  return text.trim() !== "";
-}
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="doc-section">
@@ -190,17 +163,5 @@ function Item({
         <p className="doc-text">{description.trim()}</p>
       ) : null}
     </div>
-  );
-}
-
-/** Klickbar även i PDF:en, men bara när det som står är en riktig webbadress. */
-function DocumentLink({ url }: { url: string }) {
-  const text = formatCvUrl(url.trim());
-  return /^https?:\/\//i.test(url.trim()) ? (
-    <a href={url.trim()} target="_blank" rel="noreferrer">
-      {text}
-    </a>
-  ) : (
-    text
   );
 }

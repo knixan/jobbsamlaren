@@ -10,6 +10,18 @@ type NavigateEvent = Event & { navigationType: string };
 type WindowWithNavigation = Window & { navigation?: EventTarget };
 
 /**
+ * Svaret per händelse. Både CV:t och ett öppet brev kan vara osparade, och då
+ * ska användaren ändå bara få frågan en gång.
+ */
+const answers = new WeakMap<Event, boolean>();
+
+function confirmLeave(event: Event) {
+  const answer = answers.get(event) ?? window.confirm(LEAVE_MESSAGE);
+  answers.set(event, answer);
+  return answer;
+}
+
+/**
  * Frågar innan användaren lämnar sidan med osparade ändringar: vid omladdning,
  * bakåtknappen, länkar i appen och knappar märkta med data-leaves-page. Next
  * har ingen egen spärr, så klicket fångas innan Link hinner reagera (capture).
@@ -27,7 +39,7 @@ export function useUnsavedChanges(unsaved: boolean) {
     function onNavigate(event: Event) {
       const { navigationType } = event as NavigateEvent;
       if (navigationType !== "traverse" || !event.cancelable) return;
-      if (!window.confirm(LEAVE_MESSAGE)) event.preventDefault();
+      if (!confirmLeave(event)) event.preventDefault();
     }
 
     function onClick(event: MouseEvent) {
@@ -45,7 +57,7 @@ export function useUnsavedChanges(unsaved: boolean) {
           event.metaKey ||
           event.shiftKey);
       if (staysOnPage) return;
-      if (window.confirm(LEAVE_MESSAGE)) {
+      if (confirmLeave(event)) {
         // Utloggningen laddar om sidan strax efter. Fråga inte en gång till då,
         // men skydda igen om användaren blir kvar.
         isLeaving = true;

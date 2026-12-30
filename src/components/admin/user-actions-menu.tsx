@@ -121,7 +121,7 @@ function dialogFor(
     },
     delete: {
       title: `Radera ${name}?`,
-      description: `Kontot och all data raderas permanent: sökprofiler, Om mig, CV och profilbild, jobbmatchningar, jobbsidor, AI-anrop och Gemini-nyckel. Det går inte att ångra. Skriv ${email} för att bekräfta.`,
+      description: `Kontot och all data raderas permanent: sökprofiler, Om mig, CV och profilbild, personliga brev, jobbmatchningar, jobbsidor, AI-anrop och Gemini-nyckel. Det går inte att ångra. Skriv ${email} för att bekräfta.`,
       confirm: "Radera kontot permanent",
       destructive: true,
       action: deleteUserAction,

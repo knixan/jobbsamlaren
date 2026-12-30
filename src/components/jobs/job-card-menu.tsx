@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import type { AiRequirement } from "@/lib/ai-requirements";
 import {
   ArrowRightIcon,
-  CopyIcon,
   EllipsisIcon,
   PenLineIcon,
   SparklesIcon,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { deleteMatchAction } from "@/app/(app)/dashboard/actions";
+import { useJobLetters } from "@/components/jobs/job-letters";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,15 +51,18 @@ export function JobCardMenu({
   jobId,
   searchProfileId,
   jobTitle,
+  company,
   requirements,
-}: JobCardMenuProps & { requirements: AiRequirements }) {
+}: JobCardMenuProps & { company: string; requirements: AiRequirements }) {
   const router = useRouter();
   const [classifying, setClassifying] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [classifyError, setClassifyError] = useState<string | null>(null);
-  const [letter, setLetter] = useState<LetterState | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const rankPending = classifying || refreshing;
+  const { hasLetter, openLetter } = useJobLetters();
+  // Ett sparat brev går att öppna även utan Gemini-nyckel.
+  const letterRequirement = hasLetter(jobId) ? null : requirements.coverLetter;
   const missing = requirements.classify ?? requirements.coverLetter;
 
   async function classify() {
@@ -84,36 +87,6 @@ export function JobCardMenu({
       setClassifyError(NETWORK_ERROR);
     } finally {
       setClassifying(false);
-    }
-  }
-
-  async function openCoverLetter() {
-    setLetter({ coverLetter: null, error: null });
-    try {
-      const response = await fetch("/api/ai/cover-letter", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jobId, searchProfileId }),
-      });
-      const body = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        result?: { coverLetter: string };
-      };
-      // Stängd dialog: kasta svaret.
-      setLetter((current) =>
-        current === null
-          ? null
-          : response.ok
-            ? { coverLetter: body.result?.coverLetter ?? null, error: null }
-            : {
-                coverLetter: null,
-                error: body.error ?? "Personligt brev kunde inte genereras.",
-              },
-      );
-    } catch {
-      setLetter((current) =>
-        current === null ? null : { coverLetter: null, error: NETWORK_ERROR },
-      );
     }
   }
 
@@ -152,13 +125,23 @@ export function JobCardMenu({
             <ItemLabel label="AI-ranka" requirement={requirements.classify} />
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={letter !== null || requirements.coverLetter !== null}
-            onClick={openCoverLetter}
+            disabled={letterRequirement !== null}
+            onClick={() =>
+              openLetter({
+                jobId,
+                searchProfileId,
+                title: jobTitle,
+                company,
+                canGenerate: requirements.coverLetter === null,
+              })
+            }
           >
             <PenLineIcon aria-hidden="true" />
             <ItemLabel
-              label="Personligt brev"
-              requirement={requirements.coverLetter}
+              label={
+                hasLetter(jobId) ? "Öppna personligt brev" : "Personligt brev"
+              }
+              requirement={letterRequirement}
             />
           </DropdownMenuItem>
           {missing ? (
@@ -178,13 +161,6 @@ export function JobCardMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {letter ? (
-        <CoverLetterDialog
-          jobTitle={jobTitle}
-          letter={letter}
-          onClose={() => setLetter(null)}
-        />
-      ) : null}
       <DeleteMatchDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
@@ -213,64 +189,6 @@ function ItemLabel({
         </span>
       ) : null}
     </span>
-  );
-}
-
-type LetterState = { coverLetter: string | null; error: string | null };
-
-/** Visar brevet medan det genereras. Stängs dialogen kastas brevet. */
-function CoverLetterDialog({
-  jobTitle,
-  letter: { coverLetter, error },
-  onClose,
-}: {
-  jobTitle: string;
-  letter: LetterState;
-  onClose: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  async function copyToClipboard() {
-    if (!coverLetter) return;
-    await navigator.clipboard.writeText(coverLetter);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  return (
-    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Personligt brev</DialogTitle>
-          <DialogDescription>{jobTitle}</DialogDescription>
-        </DialogHeader>
-        {error ? (
-          <p className="text-sm text-destructive">{error}</p>
-        ) : coverLetter ? (
-          <div className="max-h-96 overflow-y-auto text-sm whitespace-pre-wrap">
-            {coverLetter}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-            <Spinner />
-            Genererar personligt brev…
-          </div>
-        )}
-        {coverLetter ? (
-          <DialogFooter>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={copyToClipboard}
-            >
-              <CopyIcon data-icon="inline-start" aria-hidden="true" />
-              {copied ? "Kopierat!" : "Kopiera"}
-            </Button>
-          </DialogFooter>
-        ) : null}
-      </DialogContent>
-    </Dialog>
   );
 }
 

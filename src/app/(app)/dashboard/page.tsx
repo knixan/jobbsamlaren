@@ -15,11 +15,14 @@ import {
   JobSelectionBar,
   JobSelectionProvider,
 } from "@/components/jobs/job-selection";
+import { JobLettersProvider } from "@/components/jobs/job-letters";
 import { RestoreAllButton } from "@/components/jobs/restore-all-button";
 import { StatusTabs } from "@/components/jobs/status-tabs";
 import { SyncProfileButton } from "@/components/jobs/sync-profile-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { getSavedLetters, letterDefaults } from "@/data/cover-letters";
+import { getSavedCv } from "@/data/cv";
 import { aiRequirements } from "@/lib/ai-requirements";
 import {
   dashboardMatchesWhere,
@@ -129,41 +132,49 @@ async function DashboardResults({
     removed: true,
   });
 
-  const [matches, groupedCounts, removedCount, clearableCount] =
-    await Promise.all([
-      prisma.jobMatch.findMany({
-        where: removedTab
-          ? removedWhere
-          : { AND: [baseWhere, statusTabWhere(tab)] },
-        // Postgres lägger NULL först vid DESC. Orankade och odaterade jobb ska
-        // hamna sist, och jobb utan publiceringsdatum sorteras på när de hittades.
-        // Borttagna: senast borttagna först.
-        orderBy: removedTab
-          ? [{ hiddenAt: "desc" }, { job: { firstSeenAt: "desc" } }]
-          : query.sort === "date"
-            ? [
-                { job: { publishedAt: { sort: "desc", nulls: "last" } } },
-                { job: { firstSeenAt: "desc" } },
-              ]
-            : [
-                { relevanceScore: { sort: "desc", nulls: "last" } },
-                { keywordScore: "desc" },
-                { job: { publishedAt: { sort: "desc", nulls: "last" } } },
-                { job: { firstSeenAt: "desc" } },
-              ],
-        take: query.visa,
-        select: jobCardMatchSelect,
-      }),
-      prisma.jobMatch.groupBy({
-        by: ["progress", "filterExcluded"],
-        where: baseWhere,
-        _count: { _all: true },
-      }),
-      prisma.jobMatch.count({ where: removedWhere }),
-      prisma.jobMatch.count({
-        where: { AND: [baseWhere, clearableMatchesWhere] },
-      }),
-    ]);
+  const [
+    matches,
+    groupedCounts,
+    removedCount,
+    clearableCount,
+    letters,
+    savedCv,
+  ] = await Promise.all([
+    prisma.jobMatch.findMany({
+      where: removedTab
+        ? removedWhere
+        : { AND: [baseWhere, statusTabWhere(tab)] },
+      // Postgres lägger NULL först vid DESC. Orankade och odaterade jobb ska
+      // hamna sist, och jobb utan publiceringsdatum sorteras på när de hittades.
+      // Borttagna: senast borttagna först.
+      orderBy: removedTab
+        ? [{ hiddenAt: "desc" }, { job: { firstSeenAt: "desc" } }]
+        : query.sort === "date"
+          ? [
+              { job: { publishedAt: { sort: "desc", nulls: "last" } } },
+              { job: { firstSeenAt: "desc" } },
+            ]
+          : [
+              { relevanceScore: { sort: "desc", nulls: "last" } },
+              { keywordScore: "desc" },
+              { job: { publishedAt: { sort: "desc", nulls: "last" } } },
+              { job: { firstSeenAt: "desc" } },
+            ],
+      take: query.visa,
+      select: jobCardMatchSelect,
+    }),
+    prisma.jobMatch.groupBy({
+      by: ["progress", "filterExcluded"],
+      where: baseWhere,
+      _count: { _all: true },
+    }),
+    prisma.jobMatch.count({ where: removedWhere }),
+    prisma.jobMatch.count({
+      where: { AND: [baseWhere, clearableMatchesWhere] },
+    }),
+    getSavedLetters(user.id),
+    getSavedCv(user.id),
+  ]);
   const requirements = aiRequirements(readiness);
   const missingForAi = requirements.classify ?? requirements.coverLetter;
 
@@ -300,67 +311,69 @@ async function DashboardResults({
         ) : null}
       </div>
 
-      <JobSelectionProvider
-        // Ny flik, profil eller nya filter: urvalet börjar om.
-        key={JSON.stringify([selectedProfile.id, tab, listFilters])}
-        visibleIds={matches.map((match) => match.jobId)}
-      >
-        <JobSelectionBar
-          searchProfileId={selectedProfile.id}
-          tab={tab}
-          total={counts[tab]}
-          filters={listFilters}
-        />
-
-        {matches.length === 0 ? (
-          <EmptyJobList
+      <JobLettersProvider letters={letters} {...letterDefaults(user, savedCv)}>
+        <JobSelectionProvider
+          // Ny flik, profil eller nya filter: urvalet börjar om.
+          key={JSON.stringify([selectedProfile.id, tab, listFilters])}
+          visibleIds={matches.map((match) => match.jobId)}
+        >
+          <JobSelectionBar
+            searchProfileId={selectedProfile.id}
             tab={tab}
-            newReason={newTabEmptyReason({
-              lastSyncedAt: selectedProfile.lastSyncedAt,
-              filters: listFilters,
-            })}
-            editProfileHref={`/profiles/${selectedProfile.id}`}
-            removedCount={removedCount}
-            removedHref={hrefForTab("removed")}
+            total={counts[tab]}
+            filters={listFilters}
           />
-        ) : (
-          <section
-            className="grid gap-3"
-            aria-label={`Jobb för ${selectedProfile.name}`}
-          >
-            {matches.map((match) => (
-              <JobCard
-                key={match.jobId}
-                match={match}
-                startOfToday={startOfToday}
-                aiRequirements={requirements}
-                removed={removedTab}
-              />
-            ))}
-            {canShowMore ? (
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link
-                  href={dashboardHref({
-                    ...filters,
-                    visa: query.visa + PAGE_SIZE,
-                  })}
-                  scroll={false}
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Visa fler ({counts[tab] - matches.length} till)
-                </Link>
-                <Link
-                  href={showAllHref}
-                  scroll={false}
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  {showAllLabel}
-                </Link>
-              </div>
-            ) : null}
-          </section>
-        )}
-      </JobSelectionProvider>
+
+          {matches.length === 0 ? (
+            <EmptyJobList
+              tab={tab}
+              newReason={newTabEmptyReason({
+                lastSyncedAt: selectedProfile.lastSyncedAt,
+                filters: listFilters,
+              })}
+              editProfileHref={`/profiles/${selectedProfile.id}`}
+              removedCount={removedCount}
+              removedHref={hrefForTab("removed")}
+            />
+          ) : (
+            <section
+              className="grid gap-3"
+              aria-label={`Jobb för ${selectedProfile.name}`}
+            >
+              {matches.map((match) => (
+                <JobCard
+                  key={match.jobId}
+                  match={match}
+                  startOfToday={startOfToday}
+                  aiRequirements={requirements}
+                  removed={removedTab}
+                />
+              ))}
+              {canShowMore ? (
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Link
+                    href={dashboardHref({
+                      ...filters,
+                      visa: query.visa + PAGE_SIZE,
+                    })}
+                    scroll={false}
+                    className={cn(buttonVariants({ variant: "outline" }))}
+                  >
+                    Visa fler ({counts[tab] - matches.length} till)
+                  </Link>
+                  <Link
+                    href={showAllHref}
+                    scroll={false}
+                    className={cn(buttonVariants({ variant: "outline" }))}
+                  >
+                    {showAllLabel}
+                  </Link>
+                </div>
+              ) : null}
+            </section>
+          )}
+        </JobSelectionProvider>
+      </JobLettersProvider>
     </div>
   );
 }

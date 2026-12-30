@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getLettersForExport } from "@/data/cover-letters";
 import { getCvPhoto } from "@/data/cv-photo";
 import { prisma } from "@/lib/prisma";
 
@@ -14,6 +15,7 @@ export async function getAccountExport(userId: string) {
     userProfile,
     cv,
     cvPhoto,
+    coverLetters,
     searchProfiles,
     jobMatches,
     jobSiteLinks,
@@ -61,6 +63,7 @@ export async function getAccountExport(userId: string) {
       },
     }),
     getCvPhoto(userId),
+    getLettersForExport(userId),
     prisma.searchProfile.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
@@ -167,6 +170,7 @@ export async function getAccountExport(userId: string) {
           updatedAt: cvPhoto.updatedAt,
         }
       : null,
+    coverLetters,
     searchProfiles: searchProfiles.map(({ sources, ...profile }) => ({
       ...profile,
       sources: sources.map((source) => source.jobSource.name),

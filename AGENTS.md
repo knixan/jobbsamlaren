@@ -55,7 +55,7 @@ src/integrations/platsbanken/  Platsbanken-klient och synk
 src/integrations/itjobb/       ITjobb.se-klient (scraper) och synk
 src/integrations/teamtailor/   Teamtailor-klient (jobs.json + jobs.md) och synk
 src/services/ai/               AI-tjänster: classify-job, analyze-cv, import-cv, generate-cover-letter
-src/data/                      dataåtkomst: gemini-credentials, account-export, admin, cv, cv-photo
+src/data/                      dataåtkomst: gemini-credentials, account-export, admin, cv, cv-photo, cover-letters
 src/lib/auth.ts                better-auth (server)
 src/lib/auth-client.ts         better-auth klient
 src/lib/prisma.ts              Prisma-klienten (en instans, PrismaPg)
@@ -90,7 +90,8 @@ src/generated/prisma/          genererad Prisma-klient (gitignore)
 - **Rate limiting** på AI-anrop: max 5 per minut per användare (`AiRequest`-tabellen).
 - **CV-hantering:** filen valideras (typ, storlek, filsignatur med `hasValidCvSignature`) innan parsing. PDF-text extraheras server-side med unpdf. Den uppladdade filen lagras aldrig – bara den extraherade texten skickas till AI och kastas sedan. Det CV som användaren själv sparar på `/documents` lagras i `Cv` (JSON enligt `cvContentSchema`, validerat både när det sparas och läses).
 - **Profilbilden** ligger i `CvPhoto` och hanteras bara via `src/data/cv-photo.ts`. Webbläsaren beskär och krymper originalet; servern tar bara emot JPG upp till 300 kB med rätt signatur. Den hämtas via `/api/cv/photo`, som bara ger den inloggades egen bild.
-- **CV-mallar och PDF:** mallarna ligger i `src/components/documents/document.css` och gäller både på skärmen och i utskriften. PDF:en skapas med webbläsarens utskrift och sparas aldrig. Text på färgad yta går via `documentColors()` så att den alltid går att läsa.
+- **Personliga brev** ligger i `CoverLetter`, högst tre per användare (`slot` 1–3, unik per användare), och hanteras bara via `src/data/cover-letters.ts`. Inget brev sparas förrän användaren trycker Spara, och är det fullt väljer användaren vilket som skrivs över. Avsändaren sparas inte i brevet utan hämtas från det sparade CV:t.
+- **Mallar och PDF:** mallarna ligger i `src/components/documents/document.css` och gäller både på skärmen och i utskriften. PDF:en skapas med webbläsarens utskrift och sparas aldrig. Text på färgad yta går via `documentColors()` så att den alltid går att läsa.
 - **Jobbannonser kan komma från tre källor:** Platsbanken (öppet API), ITjobb.se (HTML-scraping) och Teamtailor (bolagens JSON Feed `/jobs.json`, med `/jobs.md` för korttexten som profilen matchas mot). Varje integration validerar svar med zod. Nya källor läggs till som en ny mapp under `src/integrations/`.
 - **Cron-synken** (`/api/cron/sync-jobs`) skyddas med `CRON_SECRET` i Authorization-headern (`Bearer <token>`). Den itererar alla aktiva profiler och synkar mot valda källor.
 - **JobMatch** kopplar en sökprofil till ett jobb. `relevanceScore` och `reasons` fylls i av AI-klassificeringen. `progress` är **användarens** status: Ny (UNREAD, READ sätts när annonsen öppnas) → Intressant (INTERESTED) → Sökt (APPLIED), eller Inte aktuellt (DISMISSED). Synken ändrar aldrig `progress` – när profilens filter utesluter ett jobb sätter den `filterExcluded`. `hiddenAt` betyder borttaget av användaren; synken visar det aldrig igen. Flikarna och reglerna finns i `src/lib/job-status.ts`.

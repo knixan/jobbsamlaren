@@ -4,6 +4,12 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
+import {
+  deleteCoverLetter,
+  saveCoverLetter,
+  type SavedLetter,
+  type SavedLetterVersion,
+} from "@/data/cover-letters";
 import { getSavedCv } from "@/data/cv";
 import { deleteCvPhoto, saveCvPhoto } from "@/data/cv-photo";
 import { checkCvFile, readCvText } from "@/lib/cv-file";
@@ -13,6 +19,11 @@ import {
   getCurrentUserForMutation,
   requireCurrentUserForMutation,
 } from "@/lib/session";
+import {
+  deleteCoverLetterSchema,
+  saveCoverLetterSchema,
+  type SaveCoverLetterInput,
+} from "@/lib/validation/cover-letter";
 import {
   saveCvSchema,
   type CvContent,
@@ -202,4 +213,92 @@ export async function deleteCvPhotoAction(): Promise<CvPhotoResult> {
       message: "Bilden kunde inte tas bort. Försök igen.",
     };
   }
+}
+
+export type SaveCoverLetterResult =
+  | { status: "success"; message: string; id: string; savedAt: string }
+  /** Alla platser är upptagna. letters är breven som går att ersätta. */
+  | { status: "full"; letters: SavedLetter[] }
+  | { status: "conflict"; message: string }
+  | { status: "error"; message: string };
+
+export async function saveCoverLetterAction(
+  input: SaveCoverLetterInput,
+): Promise<SaveCoverLetterResult> {
+  const parsed = saveCoverLetterSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message:
+        parsed.error.issues[0]?.message ??
+        "Kontrollera brevet och försök igen.",
+    };
+  }
+
+  const user = await requireCurrentUserForMutation();
+
+  try {
+    const outcome = await saveCoverLetter(user.id, parsed.data);
+    if (outcome.status === "full") return outcome;
+    if (outcome.status === "conflict") {
+      return {
+        status: "conflict",
+        message:
+          "Det sparade brevet har ändrats eller tagits bort i en annan flik, så inget skrevs över. Tryck Spara igen för att spara det här som ett nytt brev.",
+      };
+    }
+    revalidateLetters();
+    return {
+      status: "success",
+      message: "Brevet är sparat.",
+      id: outcome.id,
+      savedAt: outcome.savedAt,
+    };
+  } catch (error) {
+    console.error(
+      "Brevet kunde inte sparas:",
+      error instanceof Error ? error.name : "okänt fel",
+    );
+    return {
+      status: "error",
+      message: "Brevet kunde inte sparas. Försök igen.",
+    };
+  }
+}
+
+export type DeleteCoverLetterResult =
+  { status: "success" } | { status: "error"; message: string };
+
+export async function deleteCoverLetterAction(
+  input: SavedLetterVersion,
+): Promise<DeleteCoverLetterResult> {
+  const parsed = deleteCoverLetterSchema.safeParse(input);
+  if (!parsed.success) return { status: "error", message: "Ogiltigt brev." };
+
+  const user = await requireCurrentUserForMutation();
+
+  try {
+    const outcome = await deleteCoverLetter(user.id, parsed.data);
+    revalidateLetters();
+    if (outcome === "conflict") {
+      return {
+        status: "error",
+        message:
+          "Brevet har ändrats eller ersatts i en annan flik, så inget togs bort. Stäng rutan för att se vilka brev som är sparade nu.",
+      };
+    }
+    return { status: "success" };
+  } catch {
+    console.error("Brevet kunde inte tas bort.");
+    return {
+      status: "error",
+      message: "Brevet kunde inte tas bort. Försök igen.",
+    };
+  }
+}
+
+/** Breven visas på CV och brev och öppnas från jobbkorten. */
+function revalidateLetters() {
+  revalidatePath("/documents");
+  revalidatePath("/dashboard");
 }

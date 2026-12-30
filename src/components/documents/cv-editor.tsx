@@ -16,6 +16,10 @@ import {
 import { saveCv } from "@/components/documents/save-cv";
 import { TemplateCards } from "@/components/documents/template-cards";
 import { useUnsavedChanges } from "@/components/documents/use-unsaved-changes";
+import {
+  ViewToggle,
+  type EditorView,
+} from "@/components/documents/view-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -63,7 +67,7 @@ export function CvEditor({
   const [photoUrl, setPhotoUrl] = useState(initialPhotoUrl);
   // Ny nyckel per inläsning, så att formuläret börjar om med det nya innehållet.
   const [importCount, setImportCount] = useState(0);
-  const [view, setView] = useState<"edit" | "preview">("edit");
+  const [view, setView] = useState<EditorView>("edit");
   const [openSections, setOpenSections] = useState(["contact"]);
   // Felen visas först när användaren försökt spara, och sedan medan hen rättar.
   const [showErrors, setShowErrors] = useState(false);
@@ -145,21 +149,7 @@ export function CvEditor({
   return (
     <div className="flex flex-col gap-5">
       <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2.5 shadow-sm">
-        <div
-          role="group"
-          aria-label="Visa"
-          className="flex gap-1 rounded-full bg-muted p-1 lg:hidden"
-        >
-          <ViewButton active={view === "edit"} onClick={() => setView("edit")}>
-            Redigera
-          </ViewButton>
-          <ViewButton
-            active={view === "preview"}
-            onClick={() => setView("preview")}
-          >
-            Förhandsvisa
-          </ViewButton>
-        </div>
+        <ViewToggle view={view} onChange={setView} />
         <p
           role="status"
           className={cn(
@@ -280,29 +270,5 @@ export function CvEditor({
 
       <PrintDocument>{paper}</PrintDocument>
     </div>
-  );
-}
-
-function ViewButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "h-9 rounded-full px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        active && "bg-card shadow-sm",
-      )}
-    >
-      {children}
-    </button>
   );
 }

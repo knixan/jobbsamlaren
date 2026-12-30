@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   findFirstMatch: vi.fn(),
   findUniqueProfile: vi.fn(),
+  getSavedCv: vi.fn(),
   rateCount: vi.fn(),
   rateCreate: vi.fn(),
   getClient: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/data/gemini-credentials", () => ({
   getGeminiClientForUser: mocks.getClient,
 }));
+vi.mock("@/data/cv", () => ({ getSavedCv: mocks.getSavedCv }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     jobMatch: { findFirst: mocks.findFirstMatch },
@@ -42,6 +44,7 @@ const validJob = {
 };
 
 const validProfile = {
+  user: { name: "Anna Andersson" },
   about: "Fullstackutvecklare med frontendfokus som bor i Mjölby.",
   experience: "Fem års erfarenhet som frontendutvecklare.",
   projects: "Kneg-arloggen, ett loggningssystem i Next.js och Prisma.",
@@ -58,6 +61,7 @@ describe("Generera personligt brev med Gemini", () => {
     vi.clearAllMocks();
     mocks.findFirstMatch.mockResolvedValue(validJob);
     mocks.findUniqueProfile.mockResolvedValue(validProfile);
+    mocks.getSavedCv.mockResolvedValue({ status: "missing" });
     mocks.rateCount.mockResolvedValue(0);
     mocks.rateCreate.mockResolvedValue({ id: "anrop-1" });
     mocks.getClient.mockResolvedValue({
@@ -78,6 +82,41 @@ describe("Generera personligt brev med Gemini", () => {
     expect(result.coverLetter).toBe(validLetter);
     expect(mocks.getClient).toHaveBeenCalledWith("user-1");
     expect(result).toEqual({ coverLetter: validLetter });
+  });
+
+  it("tar med namnet från kontot när CV saknas, så att AI inte hittar på ett", async () => {
+    await generateCoverLetterForUser("user-1", "job-1", "profile-1");
+
+    const prompt = mocks.generateContent.mock.calls[0]?.[0].contents as string;
+    expect(prompt).toContain("- Namn: Anna Andersson\n");
+    expect(prompt).toContain("Hitta inte på namn");
+  });
+
+  it("använder namnet i det sparade CV:t, som också står överst i brevet", async () => {
+    mocks.getSavedCv.mockResolvedValueOnce({
+      status: "ok",
+      content: { name: "Anna A. Andersson" },
+    });
+
+    await generateCoverLetterForUser("user-1", "job-1", "profile-1");
+
+    const prompt = mocks.generateContent.mock.calls[0]?.[0].contents as string;
+    expect(mocks.getSavedCv).toHaveBeenCalledWith("user-1");
+    expect(prompt).toContain("- Namn: Anna A. Andersson\n");
+  });
+
+  it("ber om hälsningen Hej! utan företagets namn", async () => {
+    await generateCoverLetterForUser("user-1", "job-1", "profile-1");
+
+    const prompt = mocks.generateContent.mock.calls[0]?.[0].contents as string;
+    expect(prompt).toContain('bara "Hej!" på svenska');
+  });
+
+  it("ber om stycken med tom rad mellan", async () => {
+    await generateCoverLetterForUser("user-1", "job-1", "profile-1");
+
+    const prompt = mocks.generateContent.mock.calls[0]?.[0].contents as string;
+    expect(prompt).toContain("med en tom rad mellan varje del");
   });
 
   it("tar med utbildningen i prompten", async () => {
@@ -221,6 +260,7 @@ describe("Personligt brev när Gemini är överbelastat", () => {
     vi.useFakeTimers();
     mocks.findFirstMatch.mockResolvedValue(validJob);
     mocks.findUniqueProfile.mockResolvedValue(validProfile);
+    mocks.getSavedCv.mockResolvedValue({ status: "missing" });
     mocks.rateCount.mockResolvedValue(0);
     mocks.rateCreate.mockResolvedValue({});
     mocks.getClient.mockResolvedValue({

@@ -202,6 +202,17 @@
   color: var(--doc-soft);
 }
 
+/* Personligt brev: samma sidhuvud som CV:t, sedan löpande text. */
+
+.doc-letter {
+  font-size: 1.05em;
+  line-height: 1.6;
+}
+
+.doc-letter .doc-text + .doc-text {
+  margin-top: 1.3em;
+}
+
 /* Klassisk: serif, centrerat sidhuvud och tydliga linjer. */
 
 .doc-classic {
@@ -414,7 +425,10 @@
   body:has(> .doc-print-root) {
     display: block;
     min-height: 0;
-    height: auto;
+    /* En öppen popup låser rullningen med stilar direkt på elementen. I en del
+       webbläsare skulle ett långt brev då kapas efter första sidan. */
+    height: auto !important;
+    overflow: visible !important;
     margin: 0;
     padding: 0;
     background: #ffffff;
@@ -427,6 +441,11 @@
   .doc-print-root {
     display: block;
     page: dokument;
+  }
+
+  /* Är ett brev öppet ovanpå CV-sidan skrivs bara brevet ut. */
+  body:has(> .doc-print-root-top) > .doc-print-root:not(.doc-print-root-top) {
+    display: none;
   }
 
   .doc-sheet {

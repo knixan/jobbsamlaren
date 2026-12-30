@@ -48,6 +48,11 @@ export function PrivacyPolicy() {
             lägger till en. För att ge dig tjänsten (avtal).
           </li>
           <li>
+            <strong>Personliga brev:</strong> högst tre brev som du själv valt
+            att spara, med text, mall, färg och vilket jobb brevet hör till. För
+            att ge dig tjänsten (avtal).
+          </li>
+          <li>
             <strong>Jobb och status:</strong> vilka annonser som matchat dina
             profiler, din status (till exempel Intressant eller Sökt) och
             AI-bedömningar. För att ge dig tjänsten (avtal).
@@ -75,7 +80,7 @@ export function PrivacyPolicy() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="Ditt CV">
+      <LegalSection title="Ditt CV och dina brev">
         <p>
           Laddar du upp ett CV sparas filen aldrig. Texten läses ut på servern,
           skickas till Google Gemini med din egen API-nyckel för att ta fram
@@ -83,8 +88,14 @@ export function PrivacyPolicy() {
         </p>
         <p>
           CV:t på sidan CV och brev sparas när du trycker Spara. Det du skriver
-          själv skickas inte till Gemini. PDF:en skapas i din egen webbläsare
-          och sparas inte hos oss.
+          själv skickas inte till Gemini, förutom ditt namn när du ber AI skriva
+          ett personligt brev. PDF:en skapas i din egen webbläsare och sparas
+          inte hos oss.
+        </p>
+        <p>
+          Ett personligt brev sparas bara när du trycker Spara. Ber du AI skriva
+          brevet skickas annonsen, ditt namn och Om mig till Gemini. Det du
+          sedan ändrar i texten, och brev du skriver själv, skickas inte dit.
         </p>
         <p>
           En profilbild beskärs och krymps i din webbläsare innan den sparas, så
@@ -93,8 +104,8 @@ export function PrivacyPolicy() {
           ta bort den när du vill.
         </p>
         <p>
-          Undvik känsliga uppgifter som personnummer eller hälsouppgifter i CV:t
-          och i Om mig.
+          Undvik känsliga uppgifter som personnummer eller hälsouppgifter i
+          CV:t, breven och Om mig.
         </p>
       </LegalSection>
 
@@ -117,9 +128,10 @@ export function PrivacyPolicy() {
           <li>
             <strong>Google (Gemini)</strong>: när du använder AI-funktionerna
             (ranka jobb, personligt brev, förslag från CV) skickas annonstexten,
-            dina sökprofiler, Om mig eller CV-texten till Google med din egen
-            nyckel. Googles villkor för din nyckel gäller. På Googles gratisnivå
-            får Google använda det som skickas för att förbättra sina tjänster.
+            dina sökprofiler, ditt namn, Om mig eller CV-texten till Google med
+            din egen nyckel. Googles villkor för din nyckel gäller. På Googles
+            gratisnivå får Google använda det som skickas för att förbättra sina
+            tjänster.
           </li>
         </ul>
         <p>
@@ -138,7 +150,7 @@ export function PrivacyPolicy() {
           registrerade dig och senast var aktiv, och hur många sökprofiler och
           AI-anrop du har. Administratören kan spärra eller radera konton vid
           missbruk, men ser aldrig innehållet i dina sökprofiler, Om mig, ditt
-          CV eller din nyckel.
+          CV, dina brev eller din nyckel.
         </p>
         <p>
           Gåvor via PayPal sker helt hos PayPal, och då gäller PayPals
@@ -193,8 +205,8 @@ export function PrivacyPolicy() {
             <Link href="/settings">Inställningar</Link>.
           </li>
           <li>
-            <strong>Rättelse:</strong> ändra sökprofiler, CV och Om mig i appen.
-            Kontakta oss för att ändra något annat.
+            <strong>Rättelse:</strong> ändra sökprofiler, CV, brev och Om mig i
+            appen. Kontakta oss för att ändra något annat.
           </li>
           <li>
             <strong>Radering:</strong> radera kontot och all din data under{" "}

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useId,
   useState,
   type CSSProperties,
   type KeyboardEvent,
@@ -26,11 +27,12 @@ type ColorPickerProps = {
 
 /** Färdiga färger och en egen färg med färgyta, nyans och hexkod. */
 export function ColorPicker({ value, onChange }: ColorPickerProps) {
+  const labelId = useId();
   const preset = ACCENT_COLORS.find((color) => color.value === value);
 
   return (
-    <div role="group" aria-labelledby="accent-color-label">
-      <p id="accent-color-label" className="mb-2 text-sm font-medium">
+    <div role="group" aria-labelledby={labelId}>
+      <p id={labelId} className="mb-2 text-sm font-medium">
         Färg{" "}
         <span className="font-normal text-muted-foreground">
           {preset?.label ?? `Egen (${value})`}

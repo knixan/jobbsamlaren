@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   userProfile: vi.fn(),
   cv: vi.fn(),
   cvPhoto: vi.fn(),
+  coverLetter: vi.fn(),
   searchProfile: vi.fn(),
   jobMatch: vi.fn(),
   jobSiteLink: vi.fn(),
@@ -22,6 +23,7 @@ vi.mock("@/lib/prisma", () => ({
     userProfile: { findUnique: mocks.userProfile },
     cv: { findUnique: mocks.cv },
     cvPhoto: { findUnique: mocks.cvPhoto },
+    coverLetter: { findMany: mocks.coverLetter },
     searchProfile: { findMany: mocks.searchProfile },
     jobMatch: { findMany: mocks.jobMatch },
     jobSiteLink: { findMany: mocks.jobSiteLink },
@@ -79,6 +81,9 @@ describe("dataexport (GDPR)", () => {
       data: new Uint8Array([0xff, 0xd8, 0xff]),
       updatedAt: new Date("2026-12-29"),
     });
+    mocks.coverLetter.mockResolvedValue([
+      { title: "Projektledare", body: "Hej!", template: "modern" },
+    ]);
     mocks.searchProfile.mockResolvedValue([
       {
         id: "profil-1",
@@ -194,6 +199,17 @@ describe("dataexport (GDPR)", () => {
       content: { name: "Anna Andersson" },
       template: "modern",
     });
+  });
+
+  it("tar med personliga brev", async () => {
+    const data = await getAccountExport("user-1");
+
+    expect(mocks.coverLetter.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+    });
+    expect(data.coverLetters).toEqual([
+      { title: "Projektledare", body: "Hej!", template: "modern" },
+    ]);
   });
 
   it("tar med sökta jobb", async () => {

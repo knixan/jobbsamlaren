@@ -79,6 +79,9 @@ beskärs och krymps i webbläsaren innan den sparas.
 **Spara som PDF** öppnar webbläsarens utskriftsruta. Välj _Spara som PDF_ som
 skrivare.
 
+Här finns också dina sparade personliga brev, högst tre. Med **Skriv eget brev**
+skriver du ett brev utan annons och utan AI, i samma mallar och färger som CV:t.
+
 ### 4. Hämta jobb
 
 Appen hämtar nya jobb automatiskt en gång per dygn (se
@@ -124,8 +127,11 @@ Tryck på de tre prickarna på ett jobb:
 - **Personligt brev** skriver ett utkast till just den annonsen. Fyll först i
   **Om mig** med din erfarenhet och dina styrkor. Där väljer du också tonläge.
 
-Brevet sparas inte, så kopiera det innan du stänger rutan. Du kan göra högst fem
-AI-anrop i minuten. AI kan ha fel, så läs annonsen och brevet själv innan du
+  Du kan ändra texten, välja mall och färg, kopiera och spara som PDF.
+
+Brevet sparas först när du trycker **Spara**. Nästa gång öppnas det sparade brevet
+utan nytt AI-anrop. Du kan ha högst tre brev; är det fullt väljer du vilket som
+ersätts. Du kan göra högst fem AI-anrop i minuten. AI kan ha fel, så läs annonsen och brevet själv innan du
 söker.
 
 ### 7. Sökta jobb
@@ -226,7 +232,8 @@ Vid rotation:
   enskilda jobb eller rensa de nya, och ta tillbaka borttagna
 - **Sökta jobb** – följ upp ansökningar, även de som gjorts utanför appen
 - **Personlig profil & personligt brev** – spara information om dig själv och
-  generera anpassade personliga brev riktade till specifika annonser
+  generera anpassade personliga brev riktade till specifika annonser, eller skriv
+  egna, och spara dem som PDF
 
 ## Jobbkällor
 
@@ -407,9 +414,10 @@ Ladda upp ett CV (PDF/TXT) under _Sökprofiler → Skapa från CV_. Gemini
 analyserar texten och föreslår sökprofiler baserat på roller, kompetenser och
 erfarenhet. Inga profiler skapas utan godkännande. Filen sparas inte.
 
-## CV-mallar
+## Mallar för CV och brev
 
-Sidan `/documents` sparar ett CV per användare i tabellen `cv`. Mallarna ligger i
+Sidan `/documents` sparar ett CV per användare i tabellen `cv` och högst tre
+personliga brev i `cover_letter`. Mallarna ligger i
 `src/components/documents/document.css` och används både i förhandsvisningen och i
 utskriften. PDF:en skapas i webbläsaren och sparas inte.
 
