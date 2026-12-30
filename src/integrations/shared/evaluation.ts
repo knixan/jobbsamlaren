@@ -1,3 +1,8 @@
+import {
+  isNationwide,
+  matchesPlaces,
+  splitPlaces,
+} from "@/integrations/shared/places";
 import { containsTerm, termMatches } from "@/integrations/shared/term-matching";
 import { isWorkplaceLocation } from "@/lib/job-sources";
 
@@ -65,7 +70,18 @@ export function searchLocations(locations: string[]) {
   return locations.filter((location) => !isWorkplaceLocation(location));
 }
 
-/** Sant om profilen bara vill ha distansjobb. Då söks jobb i hela landet. */
+/**
+ * Sant om profilen vill ha distans men inte på plats. Då söks distansjobb i
+ * hela landet, hybridjobb gäller bara på profilens orter och jobb som inte
+ * anger arbetsform sorteras bort.
+ */
+export function wantsRemoteNationwide(workplaceTypes: string[]) {
+  return (
+    workplaceTypes.includes("REMOTE") && !workplaceTypes.includes("ONSITE")
+  );
+}
+
+/** Sant om profilen bara vill ha distansjobb. Då spelar orterna ingen roll. */
 export function isRemoteOnly(workplaceTypes: string[]) {
   return workplaceTypes.length === 1 && workplaceTypes[0] === "REMOTE";
 }
@@ -111,6 +127,8 @@ const WORKPLACE_LABELS: Record<string, string> = {
 type EvaluationProfile = {
   roles: string[];
   keywords: string[];
+  /** Används för hybridjobb när distansjobb söks i hela landet. */
+  locations?: string[];
   workplaceTypes: string[];
   excludedTerms: string[];
   maxExperienceYears: number | null;
@@ -119,8 +137,19 @@ type EvaluationProfile = {
 type EvaluationHit = {
   title: string;
   description: string | null;
+  location?: string | null;
+  /** Annonsens alla platser, när källan anger fler än i location. */
+  places?: string[];
   workplaceType?: string;
 };
+
+/**
+ * Orterna för hybridjobb. "Sverige" räknas inte när det finns andra orter:
+ * distansjobben söks ändå i hela landet.
+ */
+function hybridPlaces(locations: string[]) {
+  return searchLocations(locations).filter((place) => !isNationwide(place));
+}
 
 /**
  * Utvärderar om en träff ska exkluderas baserat på profilens villkor och
@@ -159,8 +188,21 @@ export function evaluateHit(profile: EvaluationProfile, hit: EvaluationHit) {
   }
 
   const workplaceType = hit.workplaceType ?? "UNKNOWN";
-  if (workplaceType === "UNKNOWN" && isRemoteOnly(profile.workplaceTypes)) {
+  const remoteNationwide = wantsRemoteNationwide(profile.workplaceTypes);
+  if (workplaceType === "UNKNOWN" && remoteNationwide) {
     exclusions.push("annonsen anger inte om jobbet är på distans");
+  }
+  if (
+    workplaceType === "HYBRID" &&
+    remoteNationwide &&
+    profile.workplaceTypes.includes("HYBRID") &&
+    !matchesPlaces(hybridPlaces(profile.locations ?? []), {
+      title: hit.title,
+      description: hit.description,
+      places: hit.places ?? splitPlaces(hit.location),
+    })
+  ) {
+    exclusions.push("hybridjobbet ligger inte på någon av profilens platser");
   }
   if (
     workplaceType !== "UNKNOWN" &&

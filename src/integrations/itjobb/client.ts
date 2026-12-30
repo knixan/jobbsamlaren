@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { httpUrlSchema } from "@/integrations/shared/http-url";
 
-import { cleanHtml } from "@/integrations/shared/html";
+import { cleanHtml, htmlToText } from "@/integrations/shared/html";
 
 const BASE_URL = "https://itjobb.se";
 
@@ -241,7 +241,7 @@ export async function fetchItjobbDetails(hit: ItjobbHit): Promise<ItjobbHit> {
       return itjobbHitSchema.parse({
         ...hit,
         description: posting.data.description
-          ? cleanHtml(posting.data.description)
+          ? htmlToText(posting.data.description)
           : hit.description,
         publishedAt: validDate(posting.data.datePosted) ?? hit.publishedAt,
         expiresAt: validDate(posting.data.validThrough) ?? hit.expiresAt,

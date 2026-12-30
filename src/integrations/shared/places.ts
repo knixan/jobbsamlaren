@@ -35,6 +35,14 @@ function samePlace(wanted: string, place: string) {
   );
 }
 
+/** Annonsens platser ur dess platstext, t.ex. "Östergötlands län, Linköping". */
+export function splitPlaces(location: string | null | undefined) {
+  return (location ?? "")
+    .split(",")
+    .map((place) => place.trim())
+    .filter(Boolean);
+}
+
 type PlacedJob = {
   title: string;
   description: string | null;

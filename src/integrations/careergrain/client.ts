@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { httpUrlSchema } from "@/integrations/shared/http-url";
 
-import { cleanHtml } from "@/integrations/shared/html";
+import { htmlToText } from "@/integrations/shared/html";
 
 const BASE_URL = "https://cg-jobstream-api.azurewebsites.net/api";
 const PAGE_SIZE = 50;
@@ -82,8 +82,10 @@ export async function searchCareergrainBrand(
 
     for (const job of parsed.data.data) {
       const description =
+        // description_stripped är samma text utan stycken.
+        (job.description ? htmlToText(job.description) : "") ||
         job.description_stripped?.trim() ||
-        (job.description ? cleanHtml(job.description) : null);
+        null;
       const location = job.location?.trim() || null;
       if (!matchesLocation(location, description, options.locations)) continue;
 

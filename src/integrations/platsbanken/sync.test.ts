@@ -181,6 +181,56 @@ describe("Platsbanken sync", () => {
     expect(result).toMatchObject({ new: 1, excluded: 1 });
   });
 
+  it("söker distans i hela landet och hybrid på orterna när båda är valda", async () => {
+    mocks.findFirst.mockResolvedValueOnce({
+      id: "profile-1",
+      roles: [],
+      keywords: ["React"],
+      locations: ["Linköping", "Sverige"],
+      workplaceTypes: ["REMOTE", "HYBRID"],
+      excludedTerms: [],
+      maxExperienceYears: null,
+      sources: [{ jobSource: { slug: "platsbanken" } }],
+    });
+    const hybrid = { workplace_model: { label: "Hybridarbete" } };
+    mocks.search.mockImplementation(
+      async ({ location }: { location?: string }) => ({
+        total: { value: 2 },
+        hits: location
+          ? [
+              // Småorten räknas till kommunen, även om bara småorten visas.
+              {
+                ...hit,
+                ...hybrid,
+                id: "hybrid-nara",
+                workplace_address: {
+                  city: "Malmslätt",
+                  municipality: "Linköping",
+                },
+              },
+              { ...hit, ...hybrid, id: "hybrid-fel-ort" },
+            ]
+          : [
+              {
+                ...hit,
+                id: "distans",
+                workplace_model: { label: "Distansarbete" },
+              },
+              { ...hit, ...hybrid, id: "hybrid-langt-bort" },
+            ],
+      }),
+    );
+
+    const result = await syncPlatsbankenForProfile("user-1", "profile-1");
+
+    expect(mocks.search.mock.calls.map(([options]) => options)).toEqual([
+      { keywords: ["React"], location: "Linköping" },
+      { keywords: ["React"], location: undefined, remote: true },
+    ]);
+    // Träffen på fel ort sparas inte alls, den långt bort blir utesluten.
+    expect(result).toMatchObject({ fetched: 3, new: 2, excluded: 1 });
+  });
+
   it("tar inte med jobb från andra orter när Platsbanken struntar i orten", async () => {
     mocks.findFirst.mockResolvedValueOnce({
       id: "profile-1",

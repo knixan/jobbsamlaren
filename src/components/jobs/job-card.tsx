@@ -1,6 +1,7 @@
 import { BriefcaseBusinessIcon } from "lucide-react";
 
 import { JobCardMenu } from "@/components/jobs/job-card-menu";
+import { JobDescription } from "@/components/jobs/job-description";
 import { SelectJobCheckbox } from "@/components/jobs/job-selection";
 import { JobStatusSelect } from "@/components/jobs/job-status-select";
 import { OpenJobLink } from "@/components/jobs/open-job-link";
@@ -113,9 +114,7 @@ export function JobCard({
               <span className="group-open:hidden">Visa beskrivning</span>
               <span className="hidden group-open:inline">Dölj beskrivning</span>
             </summary>
-            <p className="mt-2 max-h-80 overflow-y-auto rounded-xl bg-muted/50 p-3 leading-6 whitespace-pre-line text-muted-foreground">
-              {job.description}
-            </p>
+            <JobDescription text={job.description} />
           </details>
         ) : null}
         <p className="text-xs text-muted-foreground">

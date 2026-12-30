@@ -132,9 +132,10 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
         <FieldSet>
           <FieldLegend>Arbetsformer</FieldLegend>
           <FieldDescription>
-            Väljer du bara Distans söks jobb i hela landet, och jobb som inte
-            anger arbetsform sorteras bort. Kommunernas jobbsidor söks ändå bara
-            på dina platser.
+            Väljer du Distans utan På plats söks distansjobb i hela landet. Med
+            Hybrid också ikryssat får du även hybridjobb, men bara på dina
+            platser. Jobb som inte anger arbetsform sorteras bort. Kommunernas
+            jobbsidor söks alltid bara på dina platser.
           </FieldDescription>
           <FieldGroup className="flex-row flex-wrap gap-x-5 gap-y-3">
             {WORKPLACE_TYPE_OPTIONS.map(([value, label]) => {

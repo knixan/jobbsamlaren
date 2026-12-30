@@ -89,6 +89,41 @@ describe("evaluateHit, arbetsform och relevans", () => {
     expect(evaluateHit(profile, hit).excluded).toBe(false);
   });
 
+  it("tar distans från hela landet men hybrid bara från orterna", () => {
+    const remoteAndHybrid = {
+      ...profile,
+      locations: ["Linköping", "Sverige"],
+      workplaceTypes: ["REMOTE", "HYBRID"],
+    };
+    const excluded = (location: string, workplaceType: string) =>
+      evaluateHit(remoteAndHybrid, {
+        title: "Fullstackutvecklare",
+        description: null,
+        location,
+        workplaceType,
+      }).excluded;
+
+    expect(excluded("Stockholm", "REMOTE")).toBe(false);
+    expect(excluded("Östergötlands län, Linköping", "HYBRID")).toBe(false);
+    expect(excluded("Stockholm", "HYBRID")).toBe(true);
+    expect(excluded("Linköping", "ONSITE")).toBe(true);
+    expect(excluded("Linköping", "UNKNOWN")).toBe(true);
+  });
+
+  it("låter hybrid gälla överallt när profilen även vill ha på plats", () => {
+    expect(
+      evaluateHit(
+        { ...profile, locations: ["Linköping"] },
+        {
+          title: "Fullstackutvecklare",
+          description: null,
+          location: "Stockholm",
+          workplaceType: "HYBRID",
+        },
+      ).excluded,
+    ).toBe(false);
+  });
+
   it.each([
     ["ui", "Följ vår guide för rekrytering"],
     ["ica", "Kommunicativ säljare"],

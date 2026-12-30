@@ -6,9 +6,14 @@ import {
   evaluateHit,
   isRemoteOnly,
   searchLocations,
+  wantsRemoteNationwide,
 } from "@/integrations/shared/evaluation";
 import { inferWorkplaceType } from "@/integrations/shared/infer-workplace";
-import { isNationwide, matchesPlaces } from "@/integrations/shared/places";
+import {
+  isNationwide,
+  matchesPlaces,
+  splitPlaces,
+} from "@/integrations/shared/places";
 import { prisma } from "@/lib/prisma";
 import { effectiveWorkplace } from "@/lib/workplace";
 
@@ -18,6 +23,8 @@ export type ScrapedJobHit = {
   title: string;
   company: string;
   location: string | null;
+  /** Alla orter, kommuner och län, när källan anger fler än i location. */
+  places?: string[];
   description: string | null;
   publishedAt: string | null;
   expiresAt?: string | null;
@@ -43,8 +50,10 @@ export type SearchCriteria = {
   keywords: string[];
   /** Profilens orter utan arbetsformer ("Remote") och utan "Sverige". */
   locations: string[];
-  /** Sök i hela landet: profilen vill bara ha distans eller anger Sverige. */
+  /** Sök i hela landet: se remoteNationwide, eller profilen anger Sverige. */
   nationwide: boolean;
+  /** Distansjobb från hela landet, men hybridjobb bara från orterna. */
+  remoteNationwide: boolean;
   /** Profilen vill bara ha distansjobb. */
   remoteOnly: boolean;
 };
@@ -113,12 +122,14 @@ export async function syncScrapedSourceForProfile({
 
   const places = searchLocations(profile.locations);
   const remoteOnly = isRemoteOnly(profile.workplaceTypes);
-  const nationwide = remoteOnly || places.some(isNationwide);
+  const remoteNationwide = wantsRemoteNationwide(profile.workplaceTypes);
+  const nationwide = remoteNationwide || places.some(isNationwide);
   const fetched = await fetchHits({
     roles: profile.roles,
     keywords: profile.keywords,
     locations: places.filter((place) => !isNationwide(place)),
     nationwide,
+    remoteNationwide,
     remoteOnly,
   });
   const { hits, complete } = Array.isArray(fetched)
@@ -291,6 +302,7 @@ async function excludeStoredMatches({
     const evaluation = evaluateHit(profile, {
       title: match.job.title,
       description: match.job.description,
+      location: match.job.location,
       workplaceType: workplaceOf(workplace, match.workplaceType),
     });
     const wrongPlace = !matchesPlaces(locations, {
@@ -325,13 +337,6 @@ async function excludeStoredMatches({
       select: { jobId: true },
     });
   });
-}
-
-function splitPlaces(location: string | null) {
-  return (location ?? "")
-    .split(",")
-    .map((place) => place.trim())
-    .filter(Boolean);
 }
 
 type JobWorkplace = {

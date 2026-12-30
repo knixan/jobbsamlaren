@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { httpUrlSchema } from "@/integrations/shared/http-url";
 
-import { cleanHtml } from "@/integrations/shared/html";
+import { cleanHtml, htmlToText } from "@/integrations/shared/html";
 import { termMatches } from "@/integrations/shared/term-matching";
 
 export const TEAMTAILOR_SITES = [
@@ -328,7 +328,7 @@ function toHit(site: TeamtailorSite, { url, _jobposting: posting }: FeedItem) {
     // Trimmas: Amendo skickar t.ex. "Amendo " med mellanslag på slutet.
     company: posting.hiringOrganization?.name.trim() || site.name,
     location: location || null,
-    description: posting.description ? cleanHtml(posting.description) : null,
+    description: posting.description ? htmlToText(posting.description) : null,
     employmentType: Array.isArray(posting.employmentType)
       ? posting.employmentType.join(", ")
       : (posting.employmentType ?? null),

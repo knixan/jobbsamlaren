@@ -71,6 +71,13 @@ function searchAreas({ locations, nationwide, remoteOnly }: SearchCriteria) {
   return nationwide ? [...locations, undefined] : locations;
 }
 
+/** Ska orten kontrolleras? Inte när jobb i hela landet är välkomna. */
+function checksArea(profile: SearchCriteria, location: string | undefined) {
+  return profile.remoteNationwide
+    ? location !== undefined
+    : !profile.nationwide;
+}
+
 async function fetchPlatsbankenHits(
   profile: SearchCriteria,
 ): Promise<FetchedHits> {
@@ -89,7 +96,8 @@ async function fetchPlatsbankenHits(
       searchPlatsbanken({
         keywords: term ? [term] : [],
         location,
-        ...(profile.remoteOnly ? { remote: true } : {}),
+        // I hela landet söks bara distansjobb, på orterna även hybrid.
+        ...(profile.remoteNationwide && !location ? { remote: true } : {}),
       }).catch((error: unknown) => {
         console.error(
           "Platsbanken: en sökning misslyckades:",
@@ -104,11 +112,12 @@ async function fetchPlatsbankenHits(
   }
 
   const hitsById = new Map<string, PlatsbankenHit>();
-  for (const result of results) {
+  for (const [index, result] of results.entries()) {
+    const checkArea = checksArea(profile, queries[index]?.location);
     for (const hit of result?.hits ?? []) {
       // Platsbanken struntar i en ort den inte känner igen och svarar då med
       // jobb från hela landet, så orten kontrolleras här.
-      if (profile.nationwide || isInArea(hit, profile.locations)) {
+      if (!checkArea || isInArea(hit, profile.locations)) {
         hitsById.set(hit.id, hit);
       }
     }
@@ -127,14 +136,17 @@ function addressesOf(hit: PlatsbankenHit) {
 
 /** Sant om någon av annonsens arbetsorter finns bland profilens platser. */
 export function isInArea(hit: PlatsbankenHit, locations: string[]) {
-  const places = addressesOf(hit)
-    .flatMap(({ city, municipality, region }) => [city, municipality, region])
-    .filter((place): place is string => Boolean(place?.trim()));
   return matchesPlaces(locations, {
     title: hit.headline,
     description: hit.description?.text ?? null,
-    places,
+    places: placesOf(hit),
   });
+}
+
+function placesOf(hit: PlatsbankenHit) {
+  return addressesOf(hit)
+    .flatMap(({ city, municipality, region }) => [city, municipality, region])
+    .filter((place): place is string => Boolean(place?.trim()));
 }
 
 /** Alla arbetsorter, t.ex. "Solna, Linköping, Göteborg". */
@@ -157,6 +169,7 @@ export function mapPlatsbankenHit(hit: PlatsbankenHit): ScrapedJobHit {
     company:
       hit.employer?.name ?? hit.employer?.workplace ?? "Okänd arbetsgivare",
     location: locationOf(hit),
+    places: placesOf(hit),
     description: hit.description?.text ?? null,
     publishedAt: hit.publication_date ?? null,
     expiresAt: hit.application_deadline ?? null,

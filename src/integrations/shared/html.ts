@@ -40,6 +40,41 @@ export function decodeHtml(value: string) {
     );
 }
 
+const HAS_LAYOUT = /<(?:p|br|div|li|ul|ol|h[1-6])\b/i;
+const INLINE_TAG =
+  /<\/?(?:a|abbr|b|em|font|i|mark|small|span|strong|sub|sup|u)\b[^>]*>/gi;
+const BLOCK_TAG =
+  /<\/?(?:p|div|h[1-6]|ul|ol|table|section|article|header|footer|blockquote)\b[^>]*>/gi;
+
+/**
+ * Annonstext från HTML som ren text, med styckena kvar: block skiljs med
+ * tomrad och listpunkter blir "• ". Text utan taggar behåller sina
+ * radbrytningar.
+ */
+export function htmlToText(value: string) {
+  // I HTML betyder radbrytningar i källkoden ingenting.
+  const source = HAS_LAYOUT.test(value) ? value.replace(/\s+/g, " ") : value;
+  return (
+    decodeHtml(
+      source
+        // Ofta <li><p>…</p></li>.
+        .replace(/<li\b[^>]*>(?:\s|<(?:p|div)\b[^>]*>)*/gi, "\n• ")
+        .replace(/<(?:br|tr)\b[^>]*>/gi, "\n")
+        .replace(BLOCK_TAG, "\n\n")
+        .replace(INLINE_TAG, "")
+        .replace(/<[^>]*>/g, " "),
+    )
+      .replace(/\r\n?/g, "\n")
+      .replace(/[^\S\n]+/g, " ")
+      .replace(/ ?\n ?/g, "\n")
+      // Tomma punkter.
+      .replace(/^•$/gm, "")
+      .replace(/\n{2,}(?=• )/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
+}
+
 /** Tar bort HTML-taggar, avkodar entiteter och kollapsar whitespace. */
 export function cleanHtml(value: string) {
   return decodeHtml(value.replace(/<[^>]*>/g, " "))
