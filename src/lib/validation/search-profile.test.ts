@@ -27,14 +27,22 @@ describe("searchProfileSchema, roller och nyckelord", () => {
     ).toEqual([]);
   });
 
-  it("kräver fortfarande minst ett nyckelord", () => {
+  it("godkänner en profil med bara roller", () => {
+    const parsed = searchProfileSchema.parse({ ...giltigProfil, keywords: "" });
+
+    expect(parsed.keywords).toEqual([]);
+  });
+
+  it("kräver minst en roll eller ett nyckelord", () => {
     const result = searchProfileSchema.safeParse({
       ...giltigProfil,
       roles: "",
       keywords: "",
     });
 
-    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(
+      "Ange minst en roll eller ett nyckelord.",
+    );
   });
 });
 

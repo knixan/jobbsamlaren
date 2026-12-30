@@ -44,6 +44,12 @@
   --color-status-removed-bg: var(--status-removed-bg);
   --color-status-profile: var(--status-profile);
   --color-status-profile-bg: var(--status-profile-bg);
+  --color-workplace-remote: var(--workplace-remote);
+  --color-workplace-remote-bg: var(--workplace-remote-bg);
+  --color-workplace-hybrid: var(--workplace-hybrid);
+  --color-workplace-hybrid-bg: var(--workplace-hybrid-bg);
+  --color-workplace-onsite: var(--workplace-onsite);
+  --color-workplace-onsite-bg: var(--workplace-onsite-bg);
   --color-brand-accent: var(--brand-accent);
   --color-brand-sand: var(--brand-sand);
   --color-brand-black: var(--brand-black);
@@ -132,6 +138,12 @@
   --status-removed-bg: #fbe3e0;
   --status-profile: #ffffff;
   --status-profile-bg: #088035;
+  --workplace-remote: #0b5f63;
+  --workplace-remote-bg: #d5f1f1;
+  --workplace-hybrid: #5a36a8;
+  --workplace-hybrid-bg: #ebe3fb;
+  --workplace-onsite: #8a2c60;
+  --workplace-onsite-bg: #fbe3ef;
 }
 
 @layer components {
@@ -1347,6 +1359,12 @@
   --status-removed-bg: #582c38;
   --status-profile: #ffffff;
   --status-profile-bg: #088035;
+  --workplace-remote: #8fe0e0;
+  --workplace-remote-bg: #123f47;
+  --workplace-hybrid: #cdb8ff;
+  --workplace-hybrid-bg: #3a2c66;
+  --workplace-onsite: #ffb3d6;
+  --workplace-onsite-bg: #54253f;
 }
 
 @layer base {

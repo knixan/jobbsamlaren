@@ -5,6 +5,7 @@ import { SelectJobCheckbox } from "@/components/jobs/job-selection";
 import { JobStatusSelect } from "@/components/jobs/job-status-select";
 import { OpenJobLink } from "@/components/jobs/open-job-link";
 import { RestoreMatchButton } from "@/components/jobs/restore-match-button";
+import { WorkplaceBadge } from "@/components/jobs/workplace-badge";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -34,6 +35,7 @@ export type JobCardMatch = {
     url: string;
     description: string | null;
     workplaceType: string;
+    workplaceInferred: boolean;
     publishedAt: Date | null;
     firstSeenAt: Date;
     expiresAt: Date | null;
@@ -90,13 +92,7 @@ export function JobCard({
           {match.relevanceScore !== null ? (
             <Badge>{match.relevanceScore}% match</Badge>
           ) : null}
-          <Badge variant="secondary">
-            {workplaceLabel(
-              job.workplaceType !== "UNKNOWN"
-                ? job.workplaceType
-                : (match.workplaceType ?? "UNKNOWN"),
-            )}
-          </Badge>
+          <WorkplaceBadge job={job} aiWorkplaceType={match.workplaceType} />
           {seniority ? <Badge variant="secondary">{seniority}</Badge> : null}
           {match.techStack.slice(0, 8).map((technology) => (
             <Badge key={technology} variant="outline">
@@ -166,17 +162,6 @@ export function JobCard({
         </div>
       </CardFooter>
     </Card>
-  );
-}
-
-function workplaceLabel(value: string) {
-  return (
-    {
-      REMOTE: "Distans",
-      HYBRID: "Hybrid",
-      ONSITE: "På plats",
-      UNKNOWN: "Arbetsform okänd",
-    }[value] ?? value
   );
 }
 

@@ -5,10 +5,13 @@ import {
   type PlatsbankenHit,
 } from "@/integrations/platsbanken/client";
 import { mapWithConcurrency } from "@/integrations/shared/concurrency";
+import { normalizePlace } from "@/integrations/shared/counties";
+import { matchesPlaces } from "@/integrations/shared/places";
 import {
   syncScrapedSourceForProfile,
   type FetchedHits,
   type ScrapedJobHit,
+  type SearchCriteria,
   type SourceSyncResult,
 } from "@/integrations/shared/scraped-sync";
 
@@ -28,6 +31,7 @@ export function syncPlatsbankenForProfile(
     profileId,
     source: PLATSBANKEN_SOURCE,
     fetchHits: fetchPlatsbankenHits,
+    verifyStoredPlaces: true,
   });
 }
 
@@ -61,13 +65,16 @@ export function getSearchTerms(values: string[]): Array<string | undefined> {
   return terms.length > 0 ? terms : [undefined];
 }
 
-async function fetchPlatsbankenHits(profile: {
-  roles: string[];
-  keywords: string[];
-  locations: string[];
-}): Promise<FetchedHits> {
-  const locations =
-    profile.locations.length > 0 ? profile.locations : [undefined];
+/** Platserna att söka på. undefined är hela landet. */
+function searchAreas({ locations, nationwide, remoteOnly }: SearchCriteria) {
+  if (remoteOnly || locations.length === 0) return [undefined];
+  return nationwide ? [...locations, undefined] : locations;
+}
+
+async function fetchPlatsbankenHits(
+  profile: SearchCriteria,
+): Promise<FetchedHits> {
+  const locations = searchAreas(profile);
   const queries = locations.flatMap((location) =>
     getSearchQueries(profile).map((term) => ({ location, term })),
   );
@@ -79,15 +86,17 @@ async function fetchPlatsbankenHits(profile: {
     queries,
     PLATSBANKEN_CONCURRENCY,
     ({ location, term }) =>
-      searchPlatsbanken({ keywords: term ? [term] : [], location }).catch(
-        (error: unknown) => {
-          console.error(
-            "Platsbanken: en sökning misslyckades:",
-            error instanceof Error ? error.name : "okänt fel",
-          );
-          return null;
-        },
-      ),
+      searchPlatsbanken({
+        keywords: term ? [term] : [],
+        location,
+        ...(profile.remoteOnly ? { remote: true } : {}),
+      }).catch((error: unknown) => {
+        console.error(
+          "Platsbanken: en sökning misslyckades:",
+          error instanceof Error ? error.name : "okänt fel",
+        );
+        return null;
+      }),
   );
 
   if (results.every((result) => result === null)) {
@@ -96,12 +105,48 @@ async function fetchPlatsbankenHits(profile: {
 
   const hitsById = new Map<string, PlatsbankenHit>();
   for (const result of results) {
-    for (const hit of result?.hits ?? []) hitsById.set(hit.id, hit);
+    for (const hit of result?.hits ?? []) {
+      // Platsbanken struntar i en ort den inte känner igen och svarar då med
+      // jobb från hela landet, så orten kontrolleras här.
+      if (profile.nationwide || isInArea(hit, profile.locations)) {
+        hitsById.set(hit.id, hit);
+      }
+    }
   }
   return {
     hits: [...hitsById.values()].map(mapPlatsbankenHit),
     complete: results.every((result) => result !== null),
   };
+}
+
+function addressesOf(hit: PlatsbankenHit) {
+  return [hit.workplace_address, ...(hit.workplace_addresses ?? [])].filter(
+    (address) => address !== null && address !== undefined,
+  );
+}
+
+/** Sant om någon av annonsens arbetsorter finns bland profilens platser. */
+export function isInArea(hit: PlatsbankenHit, locations: string[]) {
+  const places = addressesOf(hit)
+    .flatMap(({ city, municipality, region }) => [city, municipality, region])
+    .filter((place): place is string => Boolean(place?.trim()));
+  return matchesPlaces(locations, {
+    title: hit.headline,
+    description: hit.description?.text ?? null,
+    places,
+  });
+}
+
+/** Alla arbetsorter, t.ex. "Solna, Linköping, Göteborg". */
+function locationOf(hit: PlatsbankenHit) {
+  const places = new Map<string, string>();
+  for (const { city, municipality, region } of addressesOf(hit)) {
+    const place = (city?.trim() || municipality || region)?.trim();
+    if (place && !places.has(normalizePlace(place))) {
+      places.set(normalizePlace(place), place);
+    }
+  }
+  return [...places.values()].join(", ") || null;
 }
 
 export function mapPlatsbankenHit(hit: PlatsbankenHit): ScrapedJobHit {
@@ -111,11 +156,7 @@ export function mapPlatsbankenHit(hit: PlatsbankenHit): ScrapedJobHit {
     title: hit.headline,
     company:
       hit.employer?.name ?? hit.employer?.workplace ?? "Okänd arbetsgivare",
-    location:
-      hit.workplace_address?.city ??
-      hit.workplace_address?.municipality ??
-      hit.workplace_address?.region ??
-      null,
+    location: locationOf(hit),
     description: hit.description?.text ?? null,
     publishedAt: hit.publication_date ?? null,
     expiresAt: hit.application_deadline ?? null,

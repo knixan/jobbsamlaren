@@ -26,7 +26,7 @@ export function syncCareergrainForProfile(userId: string, profileId: string) {
         CAREERGRAIN_BRANDS.map((brand) =>
           searchCareergrainBrand(brand, {
             keywords: [...profile.roles, ...profile.keywords],
-            locations: profile.locations,
+            locations: profile.nationwide ? [] : profile.locations,
           }),
         ),
       );

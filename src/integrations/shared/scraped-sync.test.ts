@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   profileFindFirst: vi.fn(),
   sourceUpsert: vi.fn(),
   jobUpsert: vi.fn(),
+  jobUpdate: vi.fn(),
+  matchUpdate: vi.fn(),
   matchUpsert: vi.fn(),
   matchUpdateMany: vi.fn(),
   matchDeleteMany: vi.fn(),
@@ -15,8 +17,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     searchProfile: { findFirst: mocks.profileFindFirst },
     jobSource: { upsert: mocks.sourceUpsert },
-    job: { upsert: mocks.jobUpsert },
+    job: { upsert: mocks.jobUpsert, update: mocks.jobUpdate },
     jobMatch: {
+      update: mocks.matchUpdate,
       upsert: mocks.matchUpsert,
       updateMany: mocks.matchUpdateMany,
       deleteMany: mocks.matchDeleteMany,
@@ -35,6 +38,7 @@ describe("delad synk för jobbträffar", () => {
       roles: ["Frontendutvecklare"],
       keywords: ["React"],
       locations: ["Örebro"],
+      workplaceTypes: [],
       excludedTerms: [],
       maxExperienceYears: null,
       sources: [{ jobSource: { slug: "kommun" } }],
@@ -171,7 +175,7 @@ describe("delad synk för jobbträffar", () => {
     mocks.profileFindFirst.mockResolvedValue({
       id: "profile-1",
       roles: ["Frontendutvecklare"],
-      keywords: [],
+      keywords: ["chef"],
       locations: ["Örebro"],
       workplaceTypes: [],
       excludedTerms: ["chef"],
@@ -217,7 +221,7 @@ describe("delad synk för jobbträffar", () => {
     mocks.profileFindFirst.mockResolvedValue({
       id: "profile-1",
       roles: ["Frontendutvecklare"],
-      keywords: [],
+      keywords: ["chef"],
       locations: ["Örebro"],
       workplaceTypes: [],
       excludedTerms: ["chef"],
@@ -225,7 +229,7 @@ describe("delad synk för jobbträffar", () => {
       sources: [{ jobSource: { slug: "kommun" } }],
     });
     mocks.jobUpsert.mockResolvedValue({ id: "job-1" });
-    mocks.matchFindMany.mockResolvedValue([
+    mocks.matchFindMany.mockResolvedValueOnce([
       // Borttagen av användaren: räknas som borttagen, även om den är en chef-tjänst.
       { hiddenAt: new Date(), job: { externalId: "kommun:borttagen" } },
       // Redan i listan: varken ny eller borttagen.
@@ -262,7 +266,11 @@ describe("delad synk för jobbträffar", () => {
 
     expect(mocks.matchFindMany).toHaveBeenCalledWith({
       where: { searchProfileId: "profile-1", job: { sourceId: "source-1" } },
-      select: { hiddenAt: true, job: { select: { externalId: true } } },
+      select: {
+        hiddenAt: true,
+        workplaceType: true,
+        job: { select: { externalId: true } },
+      },
     });
     expect(result).toEqual({
       fetched: 4,
@@ -270,6 +278,121 @@ describe("delad synk för jobbträffar", () => {
       new: 1,
       hidden: 1,
       excluded: 1,
+    });
+  });
+
+  const source = {
+    slug: "kommun",
+    name: "Kommunala jobbsidor",
+    baseUrl: "https://example.com",
+    kind: "SCRAPER" as const,
+  };
+  const sync = (
+    options: Partial<Parameters<typeof syncScrapedSourceForProfile>[0]>,
+  ) =>
+    syncScrapedSourceForProfile({
+      userId: "user-1",
+      profileId: "profile-1",
+      source,
+      fetchHits: vi.fn().mockResolvedValue([]),
+      ...options,
+    });
+
+  it("sparar inte nya jobb som saknar profilens ord", async () => {
+    const result = await sync({
+      fetchHits: vi.fn().mockResolvedValue([
+        {
+          id: "kommun:3",
+          url: "https://example.com/jobb/3",
+          title: "Värmepumpstekniker",
+          company: "Exempelkommun",
+          location: "Örebro",
+          description: null,
+          publishedAt: null,
+        },
+      ]),
+    });
+
+    expect(result).toMatchObject({ fetched: 1, saved: 0, new: 0, excluded: 0 });
+    expect(mocks.jobUpsert).not.toHaveBeenCalled();
+  });
+
+  it("sparar arbetsformen som tolkad när den läses ur annonstexten", async () => {
+    mocks.jobUpsert.mockResolvedValue({ id: "job-1" });
+    const hit = {
+      id: "kommun:4",
+      url: "https://example.com/jobb/4",
+      title: "Frontendutvecklare",
+      company: "Exempelkommun",
+      location: "Örebro",
+      description: "Arbetsform: Hybrid",
+      publishedAt: null,
+    };
+
+    await sync({
+      fetchHits: vi
+        .fn()
+        .mockResolvedValue([
+          hit,
+          { ...hit, id: "kommun:5", workplaceType: "ONSITE" },
+        ]),
+    });
+
+    expect(
+      mocks.jobUpsert.mock.calls.map(([{ create }]) => [
+        create.workplaceType,
+        create.workplaceInferred,
+      ]),
+    ).toEqual([
+      ["HYBRID", true],
+      ["ONSITE", false],
+    ]);
+  });
+
+  it("flyttar gamla jobb som inte längre passar till Exkluderade", async () => {
+    const stored = (jobId: string, title: string, location: string) => ({
+      jobId,
+      workplaceType: null,
+      job: {
+        title,
+        location,
+        description: null,
+        workplaceType: "UNKNOWN",
+        workplaceInferred: false,
+      },
+    });
+    mocks.matchFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        stored("ratt", "Frontendutvecklare", "Örebro"),
+        stored("fel-ort", "Frontendutvecklare", "Stockholm"),
+        stored("utan-ord", "Kock", "Örebro"),
+      ]);
+
+    await sync({ verifyStoredPlaces: true });
+
+    expect(
+      mocks.matchUpdate.mock.calls.map(([{ where, data }]) => [
+        where.searchProfileId_jobId.jobId,
+        data.filterExcluded,
+        data.reasons,
+      ]),
+    ).toEqual([
+      [
+        "fel-ort",
+        true,
+        ["Exkluderad: Stockholm gick inte att koppla till profilens platser."],
+      ],
+      [
+        "utan-ord",
+        true,
+        ["Exkluderad: ingen roll och inget nyckelord finns i annonsen."],
+      ],
+    ]);
+    // Bara jobb under Nya: aldrig sparade, sökta eller borttagna jobb.
+    expect(mocks.matchFindMany.mock.calls[1]?.[0].where).toMatchObject({
+      hiddenAt: null,
+      progress: { in: ["UNREAD", "READ"] },
     });
   });
 });

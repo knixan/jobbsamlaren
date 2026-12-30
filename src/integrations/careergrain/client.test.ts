@@ -46,7 +46,8 @@ describe("CareerGrain-klient", () => {
         company: "Sogeti",
         description: "Arbeta hybrid med React.",
         employmentType: "Permanent",
-        workplaceType: "HYBRID",
+        // Synken läser arbetsformen ur annonstexten.
+        workplaceType: "UNKNOWN",
       }),
     ]);
   });

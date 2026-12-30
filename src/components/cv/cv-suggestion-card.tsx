@@ -14,6 +14,7 @@ import {
   type SearchProfileActionState,
 } from "@/app/(app)/profiles/actions";
 import { TagInput } from "@/components/profiles/tag-input";
+import { UnknownLocationsConfirm } from "@/components/profiles/unknown-locations-confirm";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -231,6 +232,11 @@ export function CvSuggestionCard({ suggestion }: CvSuggestionCardProps) {
                 <AlertDescription>{state.message}</AlertDescription>
               </Alert>
             ) : null}
+            <UnknownLocationsConfirm
+              id={`${fieldId}-allow-unknown`}
+              locations={state.unknownLocations}
+              disabled={pending}
+            />
           </FieldGroup>
         </CardContent>
         <CardFooter className="gap-2">

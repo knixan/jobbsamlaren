@@ -62,7 +62,7 @@ const categoryRules: Array<[RegExp, string]> = [
     "ledning",
   ],
   [
-    /\bprodukt|\bprojekt|\bproduct (?:owner|manager)|\bproject manager|verksamhet|\bscrum|\bagil/i,
+    /\bprodukt(?:äg|led|chef)|\bprojektled|\bit-projekt|\bproduct (?:owner|manager)|\bproject manager|verksamhets(?:analy|utveckl|arkitekt)|\bscrum|\bagil/i,
     "verksamhetsnara-it",
   ],
   [

@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   count: vi.fn(),
   claimManualSync: vi.fn(),
   claimUserSync: vi.fn(),
+  findUnknownPlaces: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -31,6 +32,9 @@ vi.mock("@/integrations/kommun/sync", () => ({
 }));
 vi.mock("@/integrations/platsbanken/sync", () => ({
   syncPlatsbankenForProfile: vi.fn(),
+}));
+vi.mock("@/integrations/platsbanken/unknown-places", () => ({
+  findUnknownPlaces: mocks.findUnknownPlaces,
 }));
 vi.mock("@/integrations/teamtailor/sync", () => ({
   syncTeamtailorForProfile: vi.fn(),
@@ -85,6 +89,37 @@ describe("search profile actions", () => {
     mocks.count.mockResolvedValue(0);
     mocks.claimManualSync.mockResolvedValue({ status: "ok" });
     mocks.claimUserSync.mockResolvedValue({ status: "ok" });
+    mocks.findUnknownPlaces.mockResolvedValue([]);
+  });
+
+  it("varnar för en okänd ort och föreslår rätt stavning", async () => {
+    mocks.findUnknownPlaces.mockResolvedValue(["Mottala"]);
+
+    const result = await saveSearchProfileAction(
+      { status: "idle", message: "" },
+      validFormData(),
+    );
+
+    expect(result).toMatchObject({
+      status: "error",
+      unknownLocations: ["Mottala"],
+    });
+    expect(result.message).toContain("menade du Motala?");
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("sparar en okänd ort när användaren har bekräftat den", async () => {
+    mocks.findUnknownPlaces.mockResolvedValue(["Lillbyn"]);
+    const formData = validFormData();
+    formData.set("allowUnknownLocations", "true");
+
+    const result = await saveSearchProfileAction(
+      { status: "idle", message: "" },
+      formData,
+    );
+
+    expect(result.status).toBe("success");
+    expect(mocks.create).toHaveBeenCalled();
   });
 
   it("assigns a new profile to the authenticated user", async () => {

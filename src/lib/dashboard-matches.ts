@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { statusTabWhere } from "@/lib/job-status";
 import type { DashboardFilters } from "@/lib/validation/dashboard-filters";
 import type { JobSelection } from "@/lib/validation/job-selection";
+import { workplaceWhere } from "@/lib/workplace";
 
 type DashboardMatchesOptions = {
   userId: string;
@@ -53,21 +54,7 @@ export function dashboardMatchesWhere({
           { progress: { in: ["INTERESTED", "APPLIED"] } },
         ],
       },
-      // Källans arbetsform gäller. AI:ns bedömning används bara när källan
-      // inte anger någon.
-      ...(workplace
-        ? [
-            {
-              OR: [
-                { job: { workplaceType: workplace } },
-                {
-                  workplaceType: workplace,
-                  job: { workplaceType: "UNKNOWN" as const },
-                },
-              ],
-            },
-          ]
-        : []),
+      ...(workplace ? [workplaceWhere(workplace)] : []),
     ],
   };
 }
@@ -155,6 +142,7 @@ export const jobCardMatchSelect = {
       url: true,
       description: true,
       workplaceType: true,
+      workplaceInferred: true,
       publishedAt: true,
       firstSeenAt: true,
       expiresAt: true,

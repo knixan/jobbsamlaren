@@ -35,6 +35,7 @@ import {
 import {
   getSearchQueries,
   getSearchTerms,
+  isInArea,
   mapPlatsbankenHit,
   syncPlatsbankenForProfile,
 } from "@/integrations/platsbanken/sync";
@@ -45,7 +46,7 @@ const hit = {
   headline: "Frontendutvecklare",
   employer: { name: "Exempel AB" },
   workplace_address: { city: "Stockholm" },
-  description: { text: "Bygg bra saker." },
+  description: { text: "Bygg bra saker i React." },
 };
 
 describe("Platsbanken sync", () => {
@@ -151,7 +152,87 @@ describe("Platsbanken sync", () => {
       { keywords: ["Sjuksköterska"], location: "Örebro" },
       { keywords: ["Undersköterska"], location: "Örebro" },
     ]);
-    expect(mocks.jobUpsert).toHaveBeenCalledTimes(1);
+  });
+
+  it("söker distansjobb i hela landet när profilen bara vill ha distans", async () => {
+    mocks.findFirst.mockResolvedValueOnce({
+      id: "profile-1",
+      roles: [],
+      keywords: ["React"],
+      locations: ["Mjölby", "Linköping"],
+      workplaceTypes: ["REMOTE"],
+      excludedTerms: [],
+      maxExperienceYears: null,
+      sources: [{ jobSource: { slug: "platsbanken" } }],
+    });
+    mocks.search.mockResolvedValue({
+      total: { value: 2 },
+      hits: [
+        { ...hit, id: "distans", workplace_model: { label: "Distansarbete" } },
+        { ...hit, id: "okand" },
+      ],
+    });
+
+    const result = await syncPlatsbankenForProfile("user-1", "profile-1");
+
+    expect(mocks.search.mock.calls.map(([options]) => options)).toEqual([
+      { keywords: ["React"], location: undefined, remote: true },
+    ]);
+    expect(result).toMatchObject({ new: 1, excluded: 1 });
+  });
+
+  it("tar inte med jobb från andra orter när Platsbanken struntar i orten", async () => {
+    mocks.findFirst.mockResolvedValueOnce({
+      id: "profile-1",
+      roles: [],
+      keywords: ["React"],
+      locations: ["Mottala"],
+      workplaceTypes: [],
+      excludedTerms: [],
+      maxExperienceYears: null,
+      sources: [{ jobSource: { slug: "platsbanken" } }],
+    });
+
+    const result = await syncPlatsbankenForProfile("user-1", "profile-1");
+
+    expect(result.fetched).toBe(0);
+    expect(mocks.jobUpsert).not.toHaveBeenCalled();
+  });
+
+  it("söker både på orterna och i hela landet när profilen anger Sverige", async () => {
+    mocks.findFirst.mockResolvedValueOnce({
+      id: "profile-1",
+      roles: [],
+      keywords: ["React"],
+      locations: ["Mjölby", "Sverige"],
+      workplaceTypes: ["REMOTE", "HYBRID", "ONSITE"],
+      excludedTerms: [],
+      maxExperienceYears: null,
+      sources: [{ jobSource: { slug: "platsbanken" } }],
+    });
+
+    await syncPlatsbankenForProfile("user-1", "profile-1");
+
+    expect(mocks.search.mock.calls.map(([options]) => options)).toEqual([
+      { keywords: ["React"], location: "Mjölby" },
+      { keywords: ["React"], location: undefined },
+    ]);
+  });
+
+  it("räknar alla arbetsorter och visar dem", () => {
+    const several = {
+      ...hit,
+      workplace_address: { city: "Solna", region: "Stockholms län" },
+      workplace_addresses: [
+        { city: "Solna", region: "Stockholms län" },
+        { city: "LINKÖPING", region: "Östergötlands län" },
+      ],
+    };
+
+    expect(isInArea(several, ["Linköping"])).toBe(true);
+    expect(isInArea(several, ["Östergötland"])).toBe(true);
+    expect(isInArea(several, ["Malmö"])).toBe(false);
+    expect(mapPlatsbankenHit(several).location).toBe("Solna, LINKÖPING");
   });
 
   it("söker på nyckelorden bara när profilen saknar roller", () => {
@@ -186,7 +267,7 @@ describe("Platsbanken sync", () => {
     );
   });
 
-  it("sparar inga skäl när inget matchade", () => {
+  it("utesluter ett jobb där inget matchade", () => {
     const evaluation = evaluateHit(
       {
         roles: ["Frontendutvecklare"],
@@ -198,8 +279,12 @@ describe("Platsbanken sync", () => {
       { title: "Lagerarbetare", description: "Truckkort krävs." },
     );
 
-    expect(evaluation.reasons).toEqual([]);
-    expect(evaluation.keywordScore).toBe(0);
+    expect(evaluation).toEqual({
+      excluded: true,
+      irrelevant: true,
+      reasons: ["Exkluderad: ingen roll och inget nyckelord finns i annonsen."],
+      keywordScore: 0,
+    });
   });
 
   it("räknar en svensk roll mot en engelsk titel", () => {

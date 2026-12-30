@@ -32,35 +32,41 @@ const commaSeparatedList = (required: boolean) =>
  */
 export const MAX_SEARCH_PROFILES = 10;
 
-export const searchProfileSchema = z.object({
-  id: z.string().cuid().optional(),
-  name: z
-    .string()
-    .trim()
-    .min(2, "Namnet måste innehålla minst 2 tecken.")
-    .max(80, "Namnet får vara högst 80 tecken."),
-  // Valfritt: utan roller söker synken på nyckelorden i stället.
-  roles: commaSeparatedList(false),
-  keywords: commaSeparatedList(true),
-  locations: commaSeparatedList(true).refine(
-    (items) => !items.some(isWorkplaceLocation),
-    "Ange orter som plats. Välj Distans eller Hybrid under Arbetsformer i stället.",
-  ),
-  workplaceTypes: z
-    .array(z.enum(["REMOTE", "HYBRID", "ONSITE"]))
-    .min(1, "Välj minst en arbetsform."),
-  excludedTerms: commaSeparatedList(false),
-  // Tomt blir null, inte undefined: Prisma hoppar över undefined vid
-  // uppdatering, så ett sparat krav skulle annars inte gå att ta bort.
-  maxExperienceYears: z.preprocess(
-    (value) =>
-      value === "" || value === null || value === undefined ? null : value,
-    z.coerce.number().int().min(0).max(50).nullable(),
-  ),
-  sourceSlugs: z
-    .array(z.enum(JOB_SOURCE_SLUGS))
-    .min(1, "Välj minst en jobbkälla."),
-  active: z.boolean(),
-});
+export const searchProfileSchema = z
+  .object({
+    id: z.string().cuid().optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, "Namnet måste innehålla minst 2 tecken.")
+      .max(80, "Namnet får vara högst 80 tecken."),
+    // Minst en roll eller ett nyckelord krävs, se nedan. Utan roller söker
+    // synken på nyckelorden.
+    roles: commaSeparatedList(false),
+    keywords: commaSeparatedList(false),
+    locations: commaSeparatedList(true).refine(
+      (items) => !items.some(isWorkplaceLocation),
+      "Ange orter som plats. Välj Distans eller Hybrid under Arbetsformer i stället.",
+    ),
+    workplaceTypes: z
+      .array(z.enum(["REMOTE", "HYBRID", "ONSITE"]))
+      .min(1, "Välj minst en arbetsform."),
+    excludedTerms: commaSeparatedList(false),
+    // Tomt blir null, inte undefined: Prisma hoppar över undefined vid
+    // uppdatering, så ett sparat krav skulle annars inte gå att ta bort.
+    maxExperienceYears: z.preprocess(
+      (value) =>
+        value === "" || value === null || value === undefined ? null : value,
+      z.coerce.number().int().min(0).max(50).nullable(),
+    ),
+    sourceSlugs: z
+      .array(z.enum(JOB_SOURCE_SLUGS))
+      .min(1, "Välj minst en jobbkälla."),
+    active: z.boolean(),
+  })
+  .refine(({ roles, keywords }) => roles.length + keywords.length > 0, {
+    path: ["roles"],
+    message: "Ange minst en roll eller ett nyckelord.",
+  });
 
 export const searchProfileIdSchema = z.string().cuid();

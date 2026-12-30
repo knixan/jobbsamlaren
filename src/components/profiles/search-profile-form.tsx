@@ -8,6 +8,7 @@ import {
   type SearchProfileActionState,
 } from "@/app/(app)/profiles/actions";
 import { TagInput } from "@/components/profiles/tag-input";
+import { UnknownLocationsConfirm } from "@/components/profiles/unknown-locations-confirm";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -91,8 +92,9 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
             disabled={pending}
           />
           <FieldDescription>
-            Valfritt. Jobben söks fram med rollerna, så skriv dem som de brukar
-            stå i annonser. Utan roller söks jobben fram med nyckelorden.
+            Ange minst en roll eller ett nyckelord. Jobben söks fram med
+            rollerna, så skriv dem som de brukar stå i annonser. Utan roller
+            söks jobben fram med nyckelorden.
           </FieldDescription>
         </Field>
         <Field>
@@ -107,9 +109,9 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
             disabled={pending}
           />
           <FieldDescription>
-            Jobb som nämner nyckelorden rankas högre. Har profilen roller
-            breddar nyckelorden inte sökningen. Tryck Enter eller komma för att
-            lägga till ett värde.
+            Valfritt om du har angett en roll. Jobb som nämner nyckelorden
+            rankas högre, och jobb utan någon av dina roller eller nyckelord tas
+            inte med. Tryck Enter eller komma för att lägga till ett värde.
           </FieldDescription>
         </Field>
         <Field>
@@ -129,6 +131,10 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
         </Field>
         <FieldSet>
           <FieldLegend>Arbetsformer</FieldLegend>
+          <FieldDescription>
+            Väljer du bara Distans söks jobb i hela landet, och jobb som inte
+            anger arbetsform sorteras bort.
+          </FieldDescription>
           <FieldGroup className="flex-row flex-wrap gap-x-5 gap-y-3">
             {WORKPLACE_TYPE_OPTIONS.map(([value, label]) => {
               const id = `workplace-${value}-${profile?.id ?? "new"}`;
@@ -232,6 +238,12 @@ export function SearchProfileForm({ profile }: SearchProfileFormProps) {
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
         ) : null}
+
+        <UnknownLocationsConfirm
+          id={`allow-unknown-${profile?.id ?? "new"}`}
+          locations={state.unknownLocations}
+          disabled={pending}
+        />
 
         <Button type="submit" disabled={pending}>
           {pending ? (

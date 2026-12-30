@@ -17,6 +17,11 @@ describe("termMatches", () => {
     ["Undersköterska", "Undersköterskor till Vaksala norra hemtjänst"],
     ["Sjuksköterska", "Sjuksköterskor till Västergården och Tunåsen"],
     ["Barnmorska", "Barnmorskan sökes"],
+    ["UX/UI-designer", "UX-designer till byrå"],
+    ["UX/UI-designer", "UI Designer"],
+    ["chef", "Enhetschef"],
+    [".net", "ASP.NET-utvecklare"],
+    ["stöd assistent", "Stödassistent till daglig verksamhet"],
   ])("%s hittar %s", (term, text) => {
     expect(termMatches(term, text)).toBe(true);
   });
@@ -27,6 +32,8 @@ describe("termMatches", () => {
     ["Projektledare", "Project coordinator"],
     ["Testare", "Qatar Airways kundtjänst"],
     ["", "Vad som helst"],
+    ["ui", "Guide till museet"],
+    ["UX/UI-designer", "Grafisk designer"],
   ])("%s hittar inte %s", (term, text) => {
     expect(termMatches(term, text)).toBe(false);
   });

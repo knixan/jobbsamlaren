@@ -1,4 +1,4 @@
-import { termMatches } from "@/integrations/shared/term-matching";
+import { containsTerm, termMatches } from "@/integrations/shared/term-matching";
 import { isWorkplaceLocation } from "@/lib/job-sources";
 
 /** "3–8", "3 - 8", "1 till 3", "2 to 4": bara den första (lägsta) siffran fångas. */
@@ -65,8 +65,13 @@ export function searchLocations(locations: string[]) {
   return locations.filter((location) => !isWorkplaceLocation(location));
 }
 
+/** Sant om profilen bara vill ha distansjobb. Då söks jobb i hela landet. */
+export function isRemoteOnly(workplaceTypes: string[]) {
+  return workplaceTypes.length === 1 && workplaceTypes[0] === "REMOTE";
+}
+
 /**
- * Roller och nyckelord som förekommer i texten (skiftlägesokänsligt). Roller
+ * Roller och nyckelord som förekommer i texten (skiftlägesokänsligt). De
  * matchas också mot titeln med synonymer, så rollen "Frontendutvecklare"
  * räknas för titeln "Frontend Developer".
  */
@@ -75,14 +80,10 @@ export function findMatchedTerms(
   text: string,
   title = "",
 ) {
-  const normalizedText = text.toLocaleLowerCase("sv-SE");
-  const includes = (term: string) =>
-    term.trim() !== "" &&
-    normalizedText.includes(term.trim().toLocaleLowerCase("sv-SE"));
-  const roles = profile.roles.filter(
-    (role) => includes(role) || termMatches(role, title),
-  );
-  const keywords = profile.keywords.filter(includes);
+  const isMatch = (term: string) =>
+    containsTerm(term, text) || termMatches(term, title);
+  const roles = profile.roles.filter(isMatch);
+  const keywords = profile.keywords.filter(isMatch);
   return { roles, keywords, score: roles.length * 2 + keywords.length };
 }
 
@@ -124,12 +125,22 @@ type EvaluationHit = {
 /**
  * Utvärderar om en träff ska exkluderas baserat på profilens villkor och
  * räknar ut en poäng för hur många roller och nyckelord som matchar.
+ * `irrelevant` betyder att ingen roll och inget nyckelord finns i annonsen.
  */
 export function evaluateHit(profile: EvaluationProfile, hit: EvaluationHit) {
   const text = `${hit.title}\n${hit.description ?? ""}`;
   const lowerText = text.toLocaleLowerCase("sv-SE");
   const matched = findMatchedTerms(profile, text, hit.title);
   const exclusions: string[] = [];
+
+  // Källorna söker brett (ITjobb.se ger hela kategorier), så det är här som
+  // jobb utan koppling till profilen sorteras bort.
+  const irrelevant =
+    matched.score === 0 &&
+    [...profile.roles, ...profile.keywords].some((term) => term.trim() !== "");
+  if (irrelevant) {
+    exclusions.push("ingen roll och inget nyckelord finns i annonsen");
+  }
 
   const excludedTerm = findExcludedTerm(profile.excludedTerms, hit.title);
   if (excludedTerm) {
@@ -148,6 +159,9 @@ export function evaluateHit(profile: EvaluationProfile, hit: EvaluationHit) {
   }
 
   const workplaceType = hit.workplaceType ?? "UNKNOWN";
+  if (workplaceType === "UNKNOWN" && isRemoteOnly(profile.workplaceTypes)) {
+    exclusions.push("annonsen anger inte om jobbet är på distans");
+  }
   if (
     workplaceType !== "UNKNOWN" &&
     profile.workplaceTypes.length > 0 &&
@@ -161,6 +175,7 @@ export function evaluateHit(profile: EvaluationProfile, hit: EvaluationHit) {
   if (exclusions.length > 0) {
     return {
       excluded: true,
+      irrelevant,
       reasons: exclusions.map((exclusion) => `Exkluderad: ${exclusion}.`),
       keywordScore: 0,
     };
@@ -168,6 +183,7 @@ export function evaluateHit(profile: EvaluationProfile, hit: EvaluationHit) {
 
   return {
     excluded: false,
+    irrelevant: false,
     reasons: matchReasons(matched),
     keywordScore: matched.score,
   };

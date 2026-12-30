@@ -44,6 +44,8 @@ export const platsbankenHitSchema = z
     employment_type: taxonomyValueSchema,
     workplace_model: taxonomyValueSchema,
     workplace_address: addressSchema,
+    /** Alla arbetsorter. workplace_address är bara den första. */
+    workplace_addresses: z.array(addressSchema).nullable().optional(),
     publication_date: z.string().nullable().optional(),
   })
   .passthrough();
@@ -62,6 +64,8 @@ export type PlatsbankenHit = z.infer<typeof platsbankenHitSchema>;
 export type SearchPlatsbankenOptions = {
   keywords: string[];
   location?: string;
+  /** Bara annonser som Platsbanken bedömer tillåter distansarbete. */
+  remote?: boolean;
   limit?: number;
   offset?: number;
 };
@@ -71,12 +75,14 @@ const JOB_SEARCH_ENDPOINT = "https://jobsearch.api.jobtechdev.se/search";
 export async function searchPlatsbanken({
   keywords,
   location,
+  remote = false,
   limit = 100,
   offset = 0,
 }: SearchPlatsbankenOptions) {
   const query = [...keywords, location].filter(Boolean).join(" ");
   const url = new URL(JOB_SEARCH_ENDPOINT);
   url.searchParams.set("q", query);
+  if (remote) url.searchParams.set("remote", "true");
   url.searchParams.set("limit", String(Math.min(Math.max(limit, 1), 100)));
   url.searchParams.set("offset", String(Math.max(offset, 0)));
 
@@ -102,4 +108,26 @@ export async function searchPlatsbanken({
     return result.success ? [result.data] : [];
   });
   return { total: parsed.data.total, hits };
+}
+
+const conceptsSchema = z.object({
+  freetext_concepts: z.object({ location: z.array(z.string()) }),
+});
+
+/** Sant om Platsbanken känner igen texten som en plats (även små orter). */
+export async function recognizesPlace(place: string) {
+  const url = new URL(JOB_SEARCH_ENDPOINT);
+  url.searchParams.set("q", place);
+  url.searchParams.set("limit", "0");
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Platsbanken svarade med status ${response.status}.`);
+  }
+  const { freetext_concepts: concepts } = conceptsSchema.parse(
+    await response.json(),
+  );
+  return concepts.location.length > 0;
 }

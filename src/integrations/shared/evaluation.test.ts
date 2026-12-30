@@ -46,7 +46,7 @@ describe("evaluateHit och uteslutningsord", () => {
     const evaluation = evaluateHit(profile, {
       title: "Systemutvecklare",
       description:
-        "Du får stöd av seniora kollegor. Din chef blir Per Järmark, konsultchef på AFRY. Support from senior leadership.",
+        "Du arbetar med React och får stöd av seniora kollegor. Din chef blir Per Järmark, konsultchef på AFRY. Support from senior leadership.",
     });
 
     expect(evaluation.excluded).toBe(false);
@@ -69,10 +69,43 @@ describe("evaluateHit och uteslutningsord", () => {
     const evaluation = evaluateHit(profile, {
       title: "Junior DevOps Engineer",
       description:
-        "Cirka 1 till 3 års relevant arbetslivserfarenhet inom DevOps. Vi är verksamma inom HR och IT och har över 20 års erfarenhet i branschen.",
+        "Vi bygger i React. Cirka 1 till 3 års relevant arbetslivserfarenhet inom DevOps. Vi är verksamma inom HR och IT och har över 20 års erfarenhet i branschen.",
     });
 
     expect(evaluation.excluded).toBe(false);
+  });
+});
+
+describe("evaluateHit, arbetsform och relevans", () => {
+  const hit = { title: "Fullstackutvecklare", description: "React." };
+
+  it("kräver känd arbetsform bara när profilen enbart vill ha distans", () => {
+    const remoteOnly = { ...profile, workplaceTypes: ["REMOTE"] };
+
+    expect(evaluateHit(remoteOnly, hit).excluded).toBe(true);
+    expect(
+      evaluateHit(remoteOnly, { ...hit, workplaceType: "REMOTE" }).excluded,
+    ).toBe(false);
+    expect(evaluateHit(profile, hit).excluded).toBe(false);
+  });
+
+  it.each([
+    ["ui", "Följ vår guide för rekrytering"],
+    ["ica", "Kommunicativ säljare"],
+  ])("låter inte det korta ordet %s matcha inuti andra ord", (word, text) => {
+    const evaluation = evaluateHit(
+      { ...profile, roles: [], keywords: [word] },
+      { title: "Säljare", description: text },
+    );
+    expect(evaluation.irrelevant).toBe(true);
+  });
+
+  it("räknar ett nyckelord i plural eller med synonym i titeln", () => {
+    const evaluation = evaluateHit(
+      { ...profile, roles: [], keywords: ["undersköterska"] },
+      { title: "Undersköterskor till hemtjänsten", description: null },
+    );
+    expect(evaluation.irrelevant).toBe(false);
   });
 });
 

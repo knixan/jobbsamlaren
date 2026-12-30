@@ -23,7 +23,7 @@ export function syncTeamtailorForProfile(userId: string, profileId: string) {
         TEAMTAILOR_SITES.map((site) =>
           searchTeamtailorSite(site, {
             keywords: [...profile.roles, ...profile.keywords],
-            locations: profile.locations,
+            locations: profile.nationwide ? [] : profile.locations,
           }),
         ),
       );

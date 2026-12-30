@@ -36,8 +36,13 @@ export function syncItjobbForProfile(
     profileId,
     source: ITJOBB_SOURCE,
     fetchHits: async (profile) => {
-      const locations =
-        profile.locations.length > 0 ? profile.locations : [undefined];
+      // undefined är hela landet. Söker profilen bara distans spelar orterna
+      // ingen roll.
+      const locations = profile.remoteOnly
+        ? [undefined]
+        : profile.nationwide || profile.locations.length === 0
+          ? [...profile.locations, undefined]
+          : profile.locations;
       const results = await mapWithConcurrency(locations, 2, (location) =>
         searchItjobb({
           keywords: [...profile.roles, ...profile.keywords],

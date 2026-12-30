@@ -2,8 +2,15 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { mapWithConcurrency } from "@/integrations/shared/concurrency";
-import { evaluateHit, searchLocations } from "@/integrations/shared/evaluation";
+import {
+  evaluateHit,
+  isRemoteOnly,
+  searchLocations,
+} from "@/integrations/shared/evaluation";
+import { inferWorkplaceType } from "@/integrations/shared/infer-workplace";
+import { isNationwide, matchesPlaces } from "@/integrations/shared/places";
 import { prisma } from "@/lib/prisma";
+import { effectiveWorkplace } from "@/lib/workplace";
 
 export type ScrapedJobHit = {
   id: string;
@@ -31,22 +38,35 @@ type ScrapedSource = {
   kind: "API" | "SCRAPER";
 };
 
+export type SearchCriteria = {
+  roles: string[];
+  keywords: string[];
+  /** Profilens orter utan arbetsformer ("Remote") och utan "Sverige". */
+  locations: string[];
+  /** Sök i hela landet: profilen vill bara ha distans eller anger Sverige. */
+  nationwide: boolean;
+  /** Profilen vill bara ha distansjobb. */
+  remoteOnly: boolean;
+};
+
 type SyncScrapedSourceOptions = {
   userId: string;
   profileId: string;
   source: ScrapedSource;
-  /** Får profilens orter utan arbetsformer som "Remote". */
-  fetchHits: (profile: {
-    roles: string[];
-    keywords: string[];
-    locations: string[];
-  }) => Promise<ScrapedJobHit[] | FetchedHits>;
+  fetchHits: (
+    criteria: SearchCriteria,
+  ) => Promise<ScrapedJobHit[] | FetchedHits>;
   /**
    * Ta bort olästa matchningar som inte kom med i den här synken. Bara för
    * källor som alltid returnerar hela listan (annars försvinner jobb som bara
    * hamnade utanför en sida). Hoppas över när källan svarade ofullständigt.
    */
   removeStaleUnreadMatches?: boolean;
+  /**
+   * Prova även orten på sparade jobb som inte kom med i den här synken. För
+   * källor där en felstavad ort tidigare gav jobb från hela landet.
+   */
+  verifyStoredPlaces?: boolean;
 };
 
 /** Olästa jobb som inte setts på så här länge räknas som borttagna hos källan. */
@@ -60,6 +80,7 @@ export async function syncScrapedSourceForProfile({
   source: sourceConfig,
   fetchHits,
   removeStaleUnreadMatches = false,
+  verifyStoredPlaces = false,
 }: SyncScrapedSourceOptions) {
   const profile = await prisma.searchProfile.findFirst({
     where: { id: profileId, userId },
@@ -90,10 +111,15 @@ export async function syncScrapedSourceForProfile({
     update: { name: sourceConfig.name, baseUrl: sourceConfig.baseUrl },
   });
 
+  const places = searchLocations(profile.locations);
+  const remoteOnly = isRemoteOnly(profile.workplaceTypes);
+  const nationwide = remoteOnly || places.some(isNationwide);
   const fetched = await fetchHits({
     roles: profile.roles,
     keywords: profile.keywords,
-    locations: searchLocations(profile.locations),
+    locations: places.filter((place) => !isNationwide(place)),
+    nationwide,
+    remoteOnly,
   });
   const { hits, complete } = Array.isArray(fetched)
     ? { hits: fetched, complete: true }
@@ -103,27 +129,34 @@ export async function syncScrapedSourceForProfile({
   // många jobb som är nya och hur många användaren redan har tagit bort.
   const existingMatches = await prisma.jobMatch.findMany({
     where: { searchProfileId: profile.id, job: { sourceId: source.id } },
-    select: { hiddenAt: true, job: { select: { externalId: true } } },
+    select: {
+      hiddenAt: true,
+      workplaceType: true,
+      job: { select: { externalId: true } },
+    },
   });
-  const hiddenByExternalId = new Map(
-    existingMatches.map((match) => [
-      match.job.externalId,
-      match.hiddenAt !== null,
-    ]),
+  const existingByExternalId = new Map(
+    existingMatches.map((match) => [match.job.externalId, match]),
   );
   const counts = { new: 0, hidden: 0, excluded: 0 };
 
   // Några träffar åt gången: hundratals annonser i följd tar för lång tid.
-  const currentJobIds = await mapWithConcurrency(
+  const savedJobIds = await mapWithConcurrency(
     hits,
     DATABASE_CONCURRENCY,
     async (hit) => {
       const data = mapHit(hit, source.id);
-      const evaluation = evaluateHit(profile, hit);
-      const hidden = hiddenByExternalId.get(hit.id);
-      if (hidden) counts.hidden += 1;
+      const existing = existingByExternalId.get(hit.id);
+      const evaluation = evaluateHit(profile, {
+        ...hit,
+        workplaceType: workplaceOf(data, existing?.workplaceType),
+      });
+      // Jobb utan koppling till profilen sparas inte. Finns de sedan tidigare
+      // flyttas de till Exkluderade av filter.
+      if (evaluation.irrelevant && !existing) return null;
+      if (existing && existing.hiddenAt !== null) counts.hidden += 1;
       else if (evaluation.excluded) counts.excluded += 1;
-      else if (hidden === undefined) counts.new += 1;
+      else if (!existing) counts.new += 1;
       const job = await prisma.job.upsert({
         where: {
           sourceId_externalId: { sourceId: source.id, externalId: hit.id },
@@ -174,6 +207,7 @@ export async function syncScrapedSourceForProfile({
       return job.id;
     },
   );
+  const currentJobIds = savedJobIds.filter((id) => id !== null);
 
   if (removeStaleUnreadMatches && complete) {
     await prisma.jobMatch.deleteMany({
@@ -191,8 +225,140 @@ export async function syncScrapedSourceForProfile({
   }
 
   await removeExpiredUnreadMatches(profile.id, source.id);
+  await excludeStoredMatches({
+    profile,
+    sourceId: source.id,
+    currentJobIds,
+    // Svarade inte hela källan kan jobb på rätt ort saknas bland träffarna.
+    locations: verifyStoredPlaces && complete && !nationwide ? places : [],
+  });
 
-  return { fetched: hits.length, saved: hits.length, ...counts };
+  return { fetched: hits.length, saved: currentJobIds.length, ...counts };
+}
+
+/**
+ * Provar profilens filter på sparade jobb som inte kom med i synken. Annars
+ * ligger jobb från en gammal sökning kvar under Nya när profilen har ändrats.
+ * Bara jobb under Nya berörs, och de flyttas till Exkluderade av filter. Hittar
+ * en senare synk jobbet på rätt ort tas det med igen.
+ */
+async function excludeStoredMatches({
+  profile,
+  sourceId,
+  currentJobIds,
+  locations,
+}: {
+  profile: Parameters<typeof evaluateHit>[0] & { id: string };
+  sourceId: string;
+  currentJobIds: string[];
+  /** Tom lista: orten prövas inte. */
+  locations: string[];
+}) {
+  const stored = await prisma.jobMatch.findMany({
+    where: {
+      searchProfileId: profile.id,
+      hiddenAt: null,
+      filterExcluded: false,
+      progress: { in: ["UNREAD", "READ"] },
+      job: { sourceId },
+      jobId: { notIn: currentJobIds },
+    },
+    select: {
+      jobId: true,
+      workplaceType: true,
+      job: {
+        select: {
+          title: true,
+          location: true,
+          description: true,
+          workplaceType: true,
+          workplaceInferred: true,
+        },
+      },
+    },
+  });
+
+  await mapWithConcurrency(stored, DATABASE_CONCURRENCY, async (match) => {
+    const workplace = resolveWorkplace(match.job);
+    if (workplace.workplaceType !== match.job.workplaceType) {
+      await prisma.job.update({
+        where: { id: match.jobId },
+        data: workplace,
+        select: { id: true },
+      });
+    }
+
+    const evaluation = evaluateHit(profile, {
+      title: match.job.title,
+      description: match.job.description,
+      workplaceType: workplaceOf(workplace, match.workplaceType),
+    });
+    const wrongPlace = !matchesPlaces(locations, {
+      title: match.job.title,
+      description: match.job.description,
+      places: splitPlaces(match.job.location),
+    });
+    if (!evaluation.excluded && !wrongPlace) return;
+
+    await prisma.jobMatch.update({
+      where: {
+        searchProfileId_jobId: {
+          searchProfileId: profile.id,
+          jobId: match.jobId,
+        },
+      },
+      data: {
+        filterExcluded: true,
+        relevanceScore: null,
+        keywordScore: 0,
+        reasons: [
+          ...(evaluation.excluded ? evaluation.reasons : []),
+          ...(wrongPlace
+            ? [
+                match.job.location
+                  ? `Exkluderad: ${match.job.location} gick inte att koppla till profilens platser.`
+                  : "Exkluderad: annonsen anger ingen av profilens platser.",
+              ]
+            : []),
+        ],
+      },
+      select: { jobId: true },
+    });
+  });
+}
+
+function splitPlaces(location: string | null) {
+  return (location ?? "")
+    .split(",")
+    .map((place) => place.trim())
+    .filter(Boolean);
+}
+
+type JobWorkplace = {
+  workplaceType: NonNullable<ScrapedJobHit["workplaceType"]>;
+  workplaceInferred: boolean;
+};
+
+/** Källans arbetsform, annars den som går att läsa ur annonstexten. */
+function resolveWorkplace(job: {
+  title: string;
+  location: string | null;
+  description: string | null;
+  workplaceType?: ScrapedJobHit["workplaceType"];
+  workplaceInferred?: boolean;
+}): JobWorkplace {
+  const { workplaceType = "UNKNOWN", workplaceInferred = false } = job;
+  if (workplaceType !== "UNKNOWN") return { workplaceType, workplaceInferred };
+  const inferred = inferWorkplaceType(job);
+  return {
+    workplaceType: inferred,
+    workplaceInferred: inferred !== "UNKNOWN",
+  };
+}
+
+/** Arbetsformen som filtret prövar, med AI:ns bedömning inräknad. */
+function workplaceOf(job: JobWorkplace, aiWorkplaceType: string | null = null) {
+  return effectiveWorkplace({ job, aiWorkplaceType })?.type ?? "UNKNOWN";
 }
 
 /**
@@ -233,7 +399,7 @@ export async function removeExpiredUnreadMatches(
 function mapHit(
   hit: ScrapedJobHit,
   sourceId: string,
-): Prisma.JobUncheckedCreateInput {
+): Prisma.JobUncheckedCreateInput & JobWorkplace {
   return {
     sourceId,
     externalId: hit.id,
@@ -243,7 +409,7 @@ function mapHit(
     description: hit.description,
     url: hit.url,
     employmentType: hit.employmentType ?? null,
-    workplaceType: hit.workplaceType ?? "UNKNOWN",
+    ...resolveWorkplace(hit),
     publishedAt: parseDate(hit.publishedAt),
     expiresAt: parseDate(hit.expiresAt),
   };

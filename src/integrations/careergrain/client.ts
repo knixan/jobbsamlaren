@@ -95,7 +95,8 @@ export async function searchCareergrainBrand(
         location,
         description,
         employmentType: job.contract_type?.trim() || null,
-        workplaceType: inferWorkplaceType(location, description),
+        // API:t anger ingen arbetsform. Synken läser den ur annonstexten.
+        workplaceType: "UNKNOWN",
         publishedAt: job.indexed_at?.trim() || null,
       });
       hits.set(hit.id, hit);
@@ -119,16 +120,4 @@ function matchesLocation(
   return locations.some((value) =>
     text.includes(value.toLocaleLowerCase("sv-SE")),
   );
-}
-
-function inferWorkplaceType(
-  location: string | null,
-  description: string | null,
-) {
-  const text = `${location ?? ""}\n${description ?? ""}`.toLocaleLowerCase(
-    "sv-SE",
-  );
-  if (/hybrid|hybridarbete/.test(text)) return "HYBRID" as const;
-  if (/remote|distansarbete|på distans/.test(text)) return "REMOTE" as const;
-  return "UNKNOWN" as const;
 }

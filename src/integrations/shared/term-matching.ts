@@ -62,13 +62,21 @@ function splitCompound(word: string) {
   return [word];
 }
 
-/** Varje del av termen med sina alternativ. Alla delar måste finnas i texten. */
+/**
+ * Termens delar. Alla delar måste finnas i texten, men i en del med snedstreck
+ * räcker ett av alternativen: "UX/UI-designer" är (ux eller ui) och designer.
+ */
 function termParts(term: string) {
   return normalize(term)
-    .split(/[\s/,]+|-(?=\p{L})/u)
-    .filter(Boolean)
-    .flatMap(splitCompound)
-    .map(synonymsOf);
+    .split(/[\s,]+|-(?=\p{L})/u)
+    .map((part) => part.split("/").filter(Boolean))
+    .filter((alternatives) => alternatives.length > 0);
+}
+
+function containsPart(text: string, word: string) {
+  return splitCompound(word).every((piece) =>
+    synonymsOf(piece).some((synonym) => containsWord(text, synonym)),
+  );
 }
 
 /**
@@ -92,8 +100,24 @@ export function includesWordForm(text: string, word: string) {
 function containsWord(text: string, word: string) {
   if (word.length > 4) return includesWordForm(text, word);
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // ".net" får stå direkt efter ett ord ("asp.net").
+  const start = /^[\p{L}\p{N}]/u.test(word) ? "(?<![\\p{L}\\p{N}])" : "";
   const end = word.length <= 3 ? "(?![\\p{L}\\p{N}])" : "";
-  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}${end}`, "u").test(text);
+  return new RegExp(`${start}${escaped}${end}`, "u").test(text);
+}
+
+/**
+ * Sant om termen står i texten som den är skriven, utan synonymer. Fyra tecken
+ * eller fler räcker som del av ett ord ("chef" i "Enhetschef"). Kortare ord
+ * måste stå för sig själva: "ui" hittar inte "guide".
+ */
+export function containsTerm(term: string, text: string) {
+  const word = normalize(term);
+  if (!word) return false;
+  const normalizedText = normalize(text);
+  return word.length >= 4
+    ? includesWordForm(normalizedText, word)
+    : containsWord(normalizedText, word);
 }
 
 /**
@@ -105,13 +129,13 @@ export function termMatches(term: string, text: string) {
   const normalizedTerm = normalize(term);
   if (!normalizedTerm) return false;
   const normalizedText = normalize(text);
-  if (normalizedText.includes(normalizedTerm)) return true;
+  if (containsTerm(normalizedTerm, normalizedText)) return true;
 
   const parts = termParts(normalizedTerm);
   return (
     parts.length > 0 &&
     parts.every((alternatives) =>
-      alternatives.some((word) => containsWord(normalizedText, word)),
+      alternatives.some((word) => containsPart(normalizedText, word)),
     )
   );
 }

@@ -75,25 +75,28 @@ model SearchProfileSource {
 }
 
 model Job {
-  id             String           @id @default(cuid())
-  sourceId       String
-  externalId     String
-  title          String
-  company        String
-  location       String?
-  description    String?
-  url            String
-  employmentType String?
-  /// Källans arbetsform. AI:ns bedömning sparas per matchning, aldrig här.
-  workplaceType  WorkplaceType    @default(UNKNOWN)
-  publishedAt    DateTime?
-  expiresAt      DateTime?
-  firstSeenAt    DateTime         @default(now())
-  lastSeenAt     DateTime         @default(now())
-  source         JobSource        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  matches        JobMatch[]
-  applications   JobApplication[]
-  coverLetters   CoverLetter[]
+  id                String           @id @default(cuid())
+  sourceId          String
+  externalId        String
+  title             String
+  company           String
+  location          String?
+  description       String?
+  url               String
+  employmentType    String?
+  /// Källans arbetsform, eller den som lästs ur annonstexten (workplaceInferred).
+  /// AI:ns bedömning sparas per matchning, aldrig här.
+  workplaceType     WorkplaceType    @default(UNKNOWN)
+  /// Sant när arbetsformen är läst ur annonstexten i stället för angiven av källan.
+  workplaceInferred Boolean          @default(false)
+  publishedAt       DateTime?
+  expiresAt         DateTime?
+  firstSeenAt       DateTime         @default(now())
+  lastSeenAt        DateTime         @default(now())
+  source            JobSource        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  matches           JobMatch[]
+  applications      JobApplication[]
+  coverLetters      CoverLetter[]
 
   @@unique([sourceId, externalId])
   @@index([publishedAt])
