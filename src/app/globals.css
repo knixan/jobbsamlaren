@@ -1380,6 +1380,11 @@
   font-family: var(--font-landing-heading) !important;
 }
 
+/* Exemplen på CV och brev ska se ut som mallen, inte som startsidan. */
+.landing-surface .doc :is(h1, h2, h3) {
+  font-family: inherit !important;
+}
+
 /* Frågor och utfällbara rader läses som gränssnitt, inte som rubriker. */
 .landing-surface :is(h3, h4):has(> [data-slot="accordion-trigger"]) {
   font-family: var(--font-inter), sans-serif !important;

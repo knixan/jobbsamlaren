@@ -89,7 +89,12 @@ function route(root: HTMLElement): Point[] | null {
               at("demo", 0, 0.82, -70),
               at("demo", 0.3, 1, 0, 40),
             ]
-          : [at("demo", 0.5, 0.5), at("demo", wide ? 0.88 : 0.6, 1, 0, 20)]),
+          : [at("demo", 0.5, 0.5), at("demo", 0.3, 1, 0, 20)]),
+        at("documents-art", 0.5, 0.3),
+        at("documents-art", 0.6, 0.85),
+        // I luften mellan sektionerna, så att tråden inte korsar någon text.
+        beside(width * 0.5, "documents", 1, wide ? 34 : 22),
+        beside(width * 0.75, "documents", 1, wide ? 44 : 26),
         ...(wide
           ? [
               // En ögla i luften till höger om texten.
@@ -127,6 +132,11 @@ function route(root: HTMLElement): Point[] | null {
         at("demo", 0.5, 0.4),
         beside(left, "demo", 0.8),
         at("demo", 0.4, 1, 0, 16),
+        at("documents-art", 0.5, 0.4),
+        beside(left, "documents-text", 0, -14),
+        beside(left, "documents-text", 1),
+        beside(width * 0.5, "documents", 1, 22),
+        beside(width * 0.85, "documents", 1, 28),
         beside(right, "dialogues-title", 0.4),
         beside(right, "dialogues-text", 1),
         beside(right, "book", 0.12),

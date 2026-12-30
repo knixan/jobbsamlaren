@@ -7,76 +7,14 @@ import { CoverLetterDocument } from "@/components/documents/cover-letter-documen
 import { CvDocument } from "@/components/documents/cv-document";
 import { DocumentPreview } from "@/components/documents/document-preview";
 import {
+  EXAMPLE_CV,
+  EXAMPLE_LETTER,
+} from "@/components/documents/example-documents";
+import {
   DOCUMENT_TEMPLATES,
   type DocumentTemplate,
 } from "@/lib/document-design";
 import { cn } from "@/lib/utils";
-import type { CvContent } from "@/lib/validation/cv-document";
-
-/** Samma exempel i alla miniatyrer, så att det är mallen som skiljer dem åt. */
-const EXAMPLE_CV: CvContent = {
-  name: "Anna Andersson",
-  headline: "Projektledare",
-  email: "anna@exempel.se",
-  phone: "070-000 00 00",
-  location: "Linköping",
-  links: [],
-  summary:
-    "Van projektledare som gillar tydliga mål, nöjda kunder och team som trivs.",
-  experience: [
-    {
-      id: "1",
-      title: "Projektledare",
-      employer: "Exempelbolaget",
-      location: "Linköping",
-      start: "2021",
-      end: "",
-      current: true,
-      description:
-        "Leder projekt från idé till leverans, med ansvar för tidplan, budget och kundkontakt.",
-    },
-    {
-      id: "2",
-      title: "Koordinator",
-      employer: "Kommunen",
-      location: "Norrköping",
-      start: "2017",
-      end: "2021",
-      current: false,
-      description:
-        "Planerade aktiviteter och höll ihop samarbetet mellan flera avdelningar.",
-    },
-  ],
-  education: [
-    {
-      id: "1",
-      title: "Projektledning",
-      school: "Yrkeshögskolan",
-      start: "2015",
-      end: "2017",
-      current: false,
-      description: "",
-    },
-  ],
-  projects: [],
-  skills: ["Planering", "Budget", "Ledarskap", "Kommunikation"],
-  languages: [
-    { id: "1", name: "Svenska", level: "" },
-    { id: "2", name: "Engelska", level: "" },
-  ],
-  other: "",
-};
-
-const EXAMPLE_LETTER = `Hej!
-
-Jag söker tjänsten som projektledare för att jag gillar tydliga mål, nöjda kunder och team som trivs.
-
-De senaste åren har jag lett projekt från idé till leverans, med ansvar för tidplan, budget och kundkontakt. Före det planerade jag aktiviteter och höll ihop samarbetet mellan flera avdelningar.
-
-Jag berättar gärna mer och ser fram emot att höra från er.
-
-Med vänlig hälsning
-Anna Andersson`;
 
 type Example = "cv" | "letter";
 

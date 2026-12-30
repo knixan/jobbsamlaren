@@ -4,6 +4,7 @@ import Image from "next/image";
 import { PublicHeader } from "@/components/app/public-header";
 import { SiteFooter } from "@/components/app/site-footer";
 import { AdvisorDialogues } from "@/components/landing/advisor-dialogues";
+import { DocumentsShowcase } from "@/components/landing/documents-showcase";
 import { DonateCard } from "@/components/landing/donate-card";
 import { Faq } from "@/components/landing/faq";
 import { GoldenThread } from "@/components/landing/golden-thread";
@@ -74,6 +75,7 @@ export function Hero() {
         </section>
 
         <HowItWorks />
+        <DocumentsShowcase />
         <AdvisorDialogues />
         <DonateCard />
         <Faq />

@@ -81,10 +81,12 @@ const rightColumn: Question[] = [
     question: "Vad händer med mitt CV och mina uppgifter?",
     answer: (
       <p>
-        CV-filen sparas aldrig. Texten läses ut, skickas till Gemini och kastas
-        sedan. Vi använder ingen spårning, bara en cookie som håller dig
-        inloggad. Under Inställningar kan du exportera eller radera allt. Läs
-        mer i vår <Link href="/privacy">integritetspolicy</Link>.
+        En CV-fil som du laddar upp sparas aldrig. Texten läses ut, skickas till
+        Gemini och kastas sedan. CV och brev som du själv väljer att spara
+        ligger kvar på ditt konto tills du tar bort dem. Vi använder ingen
+        spårning, bara en cookie som håller dig inloggad. Under Inställningar
+        kan du exportera eller radera allt. Läs mer i vår{" "}
+        <Link href="/privacy">integritetspolicy</Link>.
       </p>
     ),
   },
