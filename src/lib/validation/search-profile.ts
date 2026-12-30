@@ -63,6 +63,11 @@ export const searchProfileSchema = z
       .array(z.enum(JOB_SOURCE_SLUGS))
       .min(1, "Välj minst en jobbkälla."),
     active: z.boolean(),
+    // Kryssrutan "Spara ändå" efter varningen för okända orter. Sparas inte.
+    allowUnknownLocations: z
+      .literal("true", "Kontrollera formuläret.")
+      .nullish()
+      .transform((value) => value === "true"),
   })
   .refine(({ roles, keywords }) => roles.length + keywords.length > 0, {
     path: ["roles"],

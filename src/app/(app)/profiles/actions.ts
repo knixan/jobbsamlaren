@@ -12,12 +12,12 @@ import {
   userSyncLimitMessage,
 } from "@/data/sync-throttle";
 import { findUnknownPlaces } from "@/integrations/platsbanken/unknown-places";
-import { suggestPlace } from "@/integrations/shared/places";
 import { syncProfileSources } from "@/integrations/shared/sync-registry";
 import { getJobSource, type JobSourceSlug } from "@/lib/job-sources";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUserForMutation } from "@/lib/session";
 import { syncMessage } from "@/lib/sync-message";
+import { unknownLocationsMessage } from "@/lib/unknown-locations-message";
 import {
   MAX_SEARCH_PROFILES,
   searchProfileIdSchema,
@@ -30,16 +30,6 @@ export type SearchProfileActionState = {
   /** Orter som inte känns igen. Användaren kan rätta dem eller spara ändå. */
   unknownLocations?: string[];
 };
-
-function unknownLocationsMessage(locations: string[]) {
-  const names = locations.map((location) => {
-    const suggestion = suggestPlace(location);
-    return suggestion
-      ? `”${location}” (menade du ${suggestion}?)`
-      : `”${location}”`;
-  });
-  return `Vi känner inte igen ${names.join(", ")}. Kontrollera stavningen under Platser, eller kryssa i att du vill spara ändå.`;
-}
 
 export type SyncProfileActionState = {
   /** throttled: jobben hämtades nyss, försök igen om en stund. */
@@ -62,6 +52,7 @@ export async function saveSearchProfileAction(
     maxExperienceYears: formData.get("maxExperienceYears"),
     sourceSlugs: formData.getAll("sourceSlugs"),
     active: formData.getAll("active").includes("true"),
+    allowUnknownLocations: formData.get("allowUnknownLocations"),
   });
 
   if (!parsed.success) {
@@ -72,9 +63,9 @@ export async function saveSearchProfileAction(
   }
 
   const user = await requireCurrentUserForMutation();
-  const { id, sourceSlugs, ...data } = parsed.data;
+  const { id, sourceSlugs, allowUnknownLocations, ...data } = parsed.data;
 
-  if (formData.get("allowUnknownLocations") !== "true") {
+  if (!allowUnknownLocations) {
     const unknownLocations = await findUnknownPlaces(data.locations);
     if (unknownLocations.length > 0) {
       return {

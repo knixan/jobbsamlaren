@@ -339,7 +339,10 @@ type JobWorkplace = {
   workplaceInferred: boolean;
 };
 
-/** Källans arbetsform, annars den som går att läsa ur annonstexten. */
+/**
+ * Källans arbetsform, annars den som går att läsa ur annonstexten. En tolkning
+ * som sparats tidigare görs om, så att bättre regler även når gamla jobb.
+ */
 function resolveWorkplace(job: {
   title: string;
   location: string | null;
@@ -348,7 +351,9 @@ function resolveWorkplace(job: {
   workplaceInferred?: boolean;
 }): JobWorkplace {
   const { workplaceType = "UNKNOWN", workplaceInferred = false } = job;
-  if (workplaceType !== "UNKNOWN") return { workplaceType, workplaceInferred };
+  if (workplaceType !== "UNKNOWN" && !workplaceInferred) {
+    return { workplaceType, workplaceInferred };
+  }
   const inferred = inferWorkplaceType(job);
   return {
     workplaceType: inferred,

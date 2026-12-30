@@ -21,6 +21,15 @@ describe("inferWorkplaceType", () => {
     ["Arbetet utförs på plats på vårt kontor.", "ONSITE"],
     ["Det finns inga möjligheter till distansarbete.", "ONSITE"],
     ["Du kan inte arbeta hemifrån i den här rollen.", "ONSITE"],
+    ["Att arbeta helt på distans är inte möjligt.", "ONSITE"],
+    ["Distansarbete är inte möjligt.", "ONSITE"],
+    ["Distansarbete är tyvärr inte ett alternativ i rollen.", "ONSITE"],
+    ["Distansarbete erbjuds ej.", "ONSITE"],
+    ["Distansarbete: Nej", "ONSITE"],
+    ["Fully remote work is not available for this role.", "ONSITE"],
+    ["Du arbetar helt på distans och behöver inte pendla.", "REMOTE"],
+    ["Att arbeta på distans är inte bara möjligt utan uppmuntras.", "HYBRID"],
+    ["Du kan arbeta på distans när det inte är möjligt att resa.", "HYBRID"],
   ])("%s → %s", (text, expected) => {
     expect(infer(text)).toBe(expected);
   });

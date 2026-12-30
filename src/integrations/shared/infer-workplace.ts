@@ -11,8 +11,14 @@ const WORK = String.raw`(?<!\p{L})(?:arbeta(?:r|s)?|arbete|jobba(?:r)?|jobb|work
 const LISTS_ALTERNATIVES =
   /hybrid\s*(?:,|\/|eller|or)\s*(?:remote|distans|på distans|på plats|on-?site)|(?:remote|distans)\s*(?:,|\/|eller|or)\s*hybrid/iu;
 
+/** Nekandet står före ("inte på distans") eller efter ("distans är inte möjligt"). */
 const NOT_REMOTE = new RegExp(
-  String.raw`(?<!\p{L})(?:inte|ej|inga|ingen|inget|no|not)(?!\p{L})(?!\s+(?:bara|enbart|only))[^,;:]{0,45}(?:distans|hemifrån|remote|hybrid)`,
+  [
+    String.raw`(?<!\p{L})(?:inte|ej|inga|ingen|inget|no|not)(?!\p{L})(?!\s+(?:bara|enbart|only))[^,;:]{0,45}(?:distans|hemifrån|remote|hybrid)`,
+    String.raw`(?:distans|hemifrån|remote|hybrid)\p{L}*(?:\s+(?!(?:om|när|if|when)\s)\p{L}+){0,4}\s+(?:inte|ej|inget|not)\s+(?!(?:bara|enbart|only)\s)(?:\p{L}+\s+){0,2}(?:möjlig|aktuell|tillåt|alternativ|available|possible|option|offered|allowed)`,
+    String.raw`(?:distans|hemifrån|remote|hybrid)\p{L}*\s+(?:erbjuds|förekommer|tillämpas|accepteras|godkänns|ges)\s+(?:tyvärr\s+)?(?:inte|ej)(?!\p{L})(?!\s+(?:bara|enbart))`,
+    String.raw`(?:distans|hemifrån|remote|hybrid)\p{L}*(?:\s+work)?\s*:\s*(?:nej|no)(?!\p{L})`,
+  ].join("|"),
   "iu",
 );
 

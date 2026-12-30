@@ -395,4 +395,32 @@ describe("delad synk för jobbträffar", () => {
       progress: { in: ["UNREAD", "READ"] },
     });
   });
+
+  it("tolkar om en sparad arbetsform som lästes ur annonstexten", async () => {
+    const stored = (jobId: string, workplaceInferred: boolean) => ({
+      jobId,
+      workplaceType: null,
+      job: {
+        title: "Frontendutvecklare",
+        location: "Örebro",
+        description: "Att arbeta helt på distans är inte möjligt.",
+        workplaceType: "REMOTE",
+        workplaceInferred,
+      },
+    });
+    mocks.matchFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        stored("tolkad", true),
+        stored("fran-kallan", false),
+      ]);
+
+    await sync({});
+
+    expect(
+      mocks.jobUpdate.mock.calls.map(([{ where, data }]) => [where.id, data]),
+    ).toEqual([
+      ["tolkad", { workplaceType: "ONSITE", workplaceInferred: true }],
+    ]);
+  });
 });

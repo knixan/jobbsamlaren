@@ -46,6 +46,21 @@ describe("searchProfileSchema, roller och nyckelord", () => {
   });
 });
 
+describe("searchProfileSchema, okända orter", () => {
+  it("tillåter dem bara när kryssrutan är ikryssad", () => {
+    const allow = (value?: string | null) =>
+      searchProfileSchema.safeParse({
+        ...giltigProfil,
+        allowUnknownLocations: value,
+      });
+
+    expect(allow("true").data?.allowUnknownLocations).toBe(true);
+    expect(allow(null).data?.allowUnknownLocations).toBe(false);
+    expect(allow().data?.allowUnknownLocations).toBe(false);
+    expect(allow("ja").success).toBe(false);
+  });
+});
+
 describe("searchProfileSchema, högsta erfarenhetskrav", () => {
   it("gör ett tömt fält till null, så att ett sparat krav kan tas bort", () => {
     const parsed = searchProfileSchema.parse({
