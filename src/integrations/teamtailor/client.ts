@@ -45,6 +45,32 @@ export const TEAMTAILOR_SITES = [
   { slug: "jurek", name: "Jurek", baseUrl: "https://jobb.jurek.se" },
   { slug: "hero", name: "Hero", baseUrl: "https://career.hero.se" },
   { slug: "prevas", name: "Prevas", baseUrl: "https://prevas.teamtailor.com" },
+  // Använd domänen som annonslänkarna i flödet ligger på, inte bolagets
+  // <slug>.teamtailor.com. Annars sorteras alla annonser bort (allowedHosts).
+  { slug: "castra", name: "Castra", baseUrl: "https://karriar.castra.se" },
+  { slug: "b3", name: "B3 Consulting Group", baseUrl: "https://bli.b3.se" },
+  { slug: "wise", name: "Wise", baseUrl: "https://jobs.wise.se" },
+  // Bara Academic Works egna tjänster, inte jobben hos deras kunder.
+  {
+    slug: "academic-work",
+    name: "Academic Work",
+    baseUrl: "https://career.academicwork.se",
+  },
+  { slug: "kry", name: "Kry", baseUrl: "https://career.kry.se" },
+  {
+    slug: "vardaga",
+    name: "Vardaga",
+    baseUrl: "https://vardaga.teamtailor.com",
+  },
+  { slug: "ahlens", name: "Åhléns", baseUrl: "https://jobb.ahlens.se" },
+  {
+    slug: "clas-ohlson",
+    name: "Clas Ohlson",
+    baseUrl: "https://jobb.clasohlson.com",
+  },
+  { slug: "oatly", name: "Oatly", baseUrl: "https://careers.oatly.com" },
+  { slug: "boozt", name: "Boozt", baseUrl: "https://careers.booztgroup.com" },
+  { slug: "avanza", name: "Avanza", baseUrl: "https://career.avanza.se" },
 ] as const;
 
 export const teamtailorHitSchema = z.object({
@@ -106,7 +132,7 @@ const feedItemSchema = z.object({
 
 type FeedItem = z.infer<typeof feedItemSchema>;
 
-/** 100 annonser per sida. Det största bolaget, Uniflex, har runt 180. */
+/** 100 annonser per sida. De största, Vardaga och Uniflex, har runt 180. */
 const MAX_FEED_PAGES = 15;
 
 /** En annons i /jobs.md: "- [Titel](url) — Ort, Ort · Avdelning". */

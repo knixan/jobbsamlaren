@@ -43,7 +43,7 @@ const aiFeatures = [
 const sourceGroups = [
   { title: "Jobbsidor", names: ["Platsbanken", "ITjobb.se"] },
   {
-    title: "Konsult- och bemanningsföretag",
+    title: "Företag och bemanning",
     names: [...TEAMTAILOR_SITES.map(({ name }) => name), ...CAREERGRAIN_BRANDS],
   },
   { title: "Kommuner", names: COVERED_MUNICIPALITIES },
@@ -53,7 +53,7 @@ const sourceGroups = [
 const mainSourceCategories = [
   "Platsbanken",
   "ITjobb.se",
-  "Konsult- och bemanningsföretag",
+  "Företag och bemanning",
   "Sogeti och Capgemini",
   "Kommuner och regioner",
 ];
