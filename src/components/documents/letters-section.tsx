@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { PenLineIcon, Trash2Icon } from "lucide-react";
+import Link from "next/link";
+import { PenLineIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 
 import { deleteCoverLetterAction } from "@/app/(app)/documents/actions";
 import {
@@ -10,6 +11,7 @@ import {
   type OpenedLetter,
 } from "@/components/documents/cover-letter-dialog";
 import { useSavedLetters } from "@/components/documents/use-saved-letters";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -29,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import type { LetterSender, SavedLetter } from "@/data/cover-letters";
+import type { AiReadiness } from "@/lib/ai-requirements";
 import type { DocumentDesign } from "@/lib/document-design";
 import { formatDateTime } from "@/lib/utils";
 import { MAX_COVER_LETTERS } from "@/lib/validation/cover-letter";
@@ -38,10 +41,12 @@ export function LettersSection({
   letters: serverLetters,
   sender,
   defaultDesign,
+  readiness,
 }: {
   letters: SavedLetter[];
   sender: LetterSender;
   defaultDesign: DocumentDesign;
+  readiness: AiReadiness;
 }) {
   const { letters, remember } = useSavedLetters(serverLetters);
   const [opened, setOpened] = useState<OpenedLetter | null>(null);
@@ -65,11 +70,12 @@ export function LettersSection({
         </CardTitle>
         <CardDescription>
           Skriv ett eget brev här, eller välj Personligt brev i menyn på ett
-          jobb så skriver AI ett utkast. Du kan spara högst {MAX_COVER_LETTERS}{" "}
-          brev.
+          jobb så skriver AI ett utkast utifrån annonsen och Om mig. Du kan
+          spara högst {MAX_COVER_LETTERS} brev.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <AiHint {...readiness} />
         {letters.length > 0 ? (
           <ul className="flex flex-col gap-2">
             {letters.map((letter) => (
@@ -134,6 +140,42 @@ export function LettersSection({
         />
       ) : null}
     </Card>
+  );
+}
+
+const hintLinkClassName =
+  "font-medium text-primary underline-offset-4 hover:underline";
+
+/** Det som är kvar att göra innan AI kan skriva brev. */
+function AiHint({ hasGeminiKey, hasUserProfile }: AiReadiness) {
+  if (hasGeminiKey && hasUserProfile) return null;
+  return (
+    <Alert>
+      <SparklesIcon aria-hidden="true" />
+      <AlertTitle>Vill du att AI skriver brevet?</AlertTitle>
+      <AlertDescription>
+        <ul className="list-disc pl-4">
+          {hasGeminiKey ? null : (
+            <li>
+              Lägg till din egen Gemini-nyckel, den är gratis hos Google, under{" "}
+              <Link href="/settings" className={hintLinkClassName}>
+                Inställningar
+              </Link>
+              .
+            </li>
+          )}
+          {hasUserProfile ? null : (
+            <li>
+              Fyll i din erfarenhet och dina styrkor under{" "}
+              <Link href="/profile" className={hintLinkClassName}>
+                Om mig
+              </Link>
+              .
+            </li>
+          )}
+        </ul>
+      </AlertDescription>
+    </Alert>
   );
 }
 

@@ -45,7 +45,7 @@ async function DocumentsLoader() {
   const user = await requireCurrentUser();
   // Sessionen är cachad, så Next vet inte att läsningen nedan sker per request.
   await io();
-  const [cv, letters, photoUrl, geminiKey] = await Promise.all([
+  const [cv, letters, photoUrl, geminiKey, userProfile] = await Promise.all([
     getSavedCv(user.id),
     getSavedLetters(user.id),
     getCvPhotoUrl(user.id),
@@ -53,11 +53,23 @@ async function DocumentsLoader() {
       where: { userId: user.id },
       select: { id: true },
     }),
+    prisma.userProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    }),
   ]);
+  const readiness = {
+    hasGeminiKey: geminiKey !== null,
+    hasUserProfile: userProfile !== null,
+  };
 
   return (
     <div className="flex flex-col gap-8">
-      <LettersSection letters={letters} {...letterDefaults(user, cv)} />
+      <LettersSection
+        letters={letters}
+        readiness={readiness}
+        {...letterDefaults(user, cv)}
+      />
       {cv.status === "invalid" ? (
         <Alert variant="destructive">
           <AlertTitle>Ditt sparade CV går inte att visa</AlertTitle>
@@ -70,12 +82,7 @@ async function DocumentsLoader() {
         <CvEditor
           initialSavedAt={cv.status === "ok" ? cv.savedAt : null}
           initialPhotoUrl={photoUrl}
-          importRequirement={
-            aiRequirements({
-              hasGeminiKey: geminiKey !== null,
-              hasUserProfile: true,
-            }).importCv
-          }
+          importRequirement={aiRequirements(readiness).importCv}
           initial={
             cv.status === "ok"
               ? { content: cv.content, design: cv.design }
