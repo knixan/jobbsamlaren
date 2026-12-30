@@ -19,10 +19,10 @@ export async function saveUserProfileAction(
 ): Promise<UserProfileActionState> {
   const parsed = userProfileSchema.safeParse({
     about: formData.get("about") ?? "",
-    experience: formData.get("experience"),
+    experience: formData.get("experience") ?? "",
     projects: formData.get("projects") ?? "",
     education: formData.get("education") ?? "",
-    strengths: formData.get("strengths"),
+    strengths: formData.get("strengths") ?? "",
     lookingFor: formData.get("lookingFor") ?? "",
     tonePreference: formData.get("tonePreference"),
   });
@@ -48,8 +48,9 @@ export async function saveUserProfileAction(
   });
 
   revalidatePath("/profile");
-  // Dashboarden visar om Om mig är ifylld (krävs för personliga brev).
+  // Där syns om Om mig räcker för att AI ska kunna skriva brev.
   revalidatePath("/dashboard");
+  revalidatePath("/documents");
 
   return {
     status: "success",

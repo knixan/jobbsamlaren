@@ -25,16 +25,16 @@ describe("Validering av användarprofil", () => {
     expect(result.experience).toBe("Fem års erfarenhet som utvecklare.");
   });
 
-  it("avvisar för kort erfarenhetstext", () => {
-    expect(
-      userProfileSchema.safeParse({ ...valid, experience: "Kort" }).success,
-    ).toBe(false);
-  });
+  it.each([
+    ["erfarenhet", "experience", 5000],
+    ["styrkor", "strengths", 3000],
+  ])("godkänner tom %s men inte för lång", (_name, field, max) => {
+    const parse = (text: string) =>
+      userProfileSchema.safeParse({ ...valid, [field]: text });
 
-  it("avvisar för kort styrketext", () => {
-    expect(
-      userProfileSchema.safeParse({ ...valid, strengths: "Bra" }).success,
-    ).toBe(false);
+    expect(parse("   ").data).toMatchObject({ [field]: "" });
+    expect(parse("a".repeat(max)).success).toBe(true);
+    expect(parse("a".repeat(max + 1)).success).toBe(false);
   });
 
   it("godkänner tomt Vad söker du eftersom fältet är frivilligt", () => {

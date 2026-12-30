@@ -6,7 +6,7 @@ describe("krav för AI-funktionerna", () => {
   it("kräver nyckel för båda när nyckeln saknas", () => {
     const result = aiRequirements({
       hasGeminiKey: false,
-      hasUserProfile: true,
+      hasLetterFacts: true,
     });
 
     expect(result.classify?.href).toBe("/settings");
@@ -14,19 +14,19 @@ describe("krav för AI-funktionerna", () => {
     expect(result.coverLetter?.href).toBe("/settings");
   });
 
-  it("kräver Om mig för brevet men inte för rankningen", () => {
+  it("kräver CV eller Om mig för brevet men inte för rankningen", () => {
     const result = aiRequirements({
       hasGeminiKey: true,
-      hasUserProfile: false,
+      hasLetterFacts: false,
     });
 
     expect(result.classify).toBeNull();
-    expect(result.coverLetter?.href).toBe("/profile");
+    expect(result.coverLetter?.href).toBe("/documents");
   });
 
   it("kräver inget när allt finns", () => {
     expect(
-      aiRequirements({ hasGeminiKey: true, hasUserProfile: true }),
+      aiRequirements({ hasGeminiKey: true, hasLetterFacts: true }),
     ).toEqual({ classify: null, importCv: null, coverLetter: null });
   });
 });

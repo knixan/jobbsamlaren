@@ -5,7 +5,7 @@ import { generateCoverLetterRequestSchema } from "@/lib/validation/cover-letter"
 import {
   AiRateLimitError,
   CoverLetterJobNotFoundError,
-  CoverLetterProfileMissingError,
+  CoverLetterFactsMissingError,
   generateCoverLetterForUser,
 } from "@/services/ai/generate-cover-letter";
 import {
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     if (error instanceof CoverLetterJobNotFoundError) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
-    if (error instanceof CoverLetterProfileMissingError) {
+    if (error instanceof CoverLetterFactsMissingError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
     logGeminiError("personligt brev", error);

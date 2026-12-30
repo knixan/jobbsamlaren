@@ -11,8 +11,8 @@ vilka jobb du är intresserad av och har sökt. Du loggar in med ditt eget konto
 I menyn finns Jobb, Sökta jobb, Sökprofiler, Jobbsidor, Om mig och
 Inställningar. På mobilen ligger de under menyknappen högst upp.
 
-Det enda som krävs för att komma igång är en sökprofil. Gemini-nyckeln och
-_Om mig_ är valfria och behövs bara för AI-hjälpen.
+Det enda som krävs för att komma igång är en sökprofil. Gemini-nyckeln, ditt
+CV och _Om mig_ är valfria och behövs bara för AI-hjälpen.
 
 ### 1. Kom igång: konto och Gemini-nyckel
 
@@ -124,8 +124,10 @@ Tryck på de tre prickarna på ett jobb:
 - **AI-ranka** jämför annonsen med din sökprofil. Du får en poäng från 0 till 100
   och skälen bakom. Om det framgår av annonsen ser du också arbetsform,
   senioritet och teknikstack.
-- **Personligt brev** skriver ett utkast till just den annonsen. Fyll först i
-  **Om mig** med din erfarenhet och dina styrkor. Där väljer du också tonläge.
+- **Personligt brev** skriver ett utkast till just den annonsen. Spara först
+  ditt CV under **CV och brev**, eller fyll i din erfarenhet under **Om mig**. Har
+  du båda används båda, och säger de olika saker gäller CV:t. Tonläget väljer du
+  under Om mig.
 
   Du kan ändra texten, välja mall och färg, kopiera och spara som PDF.
 

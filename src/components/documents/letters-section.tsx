@@ -70,8 +70,8 @@ export function LettersSection({
         </CardTitle>
         <CardDescription>
           Skriv ett eget brev här, eller välj Personligt brev i menyn på ett
-          jobb så skriver AI ett utkast utifrån annonsen och Om mig. Du kan
-          spara högst {MAX_COVER_LETTERS} brev.
+          jobb så skriver AI ett utkast utifrån annonsen, ditt sparade CV och Om
+          mig. Du kan spara högst {MAX_COVER_LETTERS} brev.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -147,8 +147,8 @@ const hintLinkClassName =
   "font-medium text-primary underline-offset-4 hover:underline";
 
 /** Det som är kvar att göra innan AI kan skriva brev. */
-function AiHint({ hasGeminiKey, hasUserProfile }: AiReadiness) {
-  if (hasGeminiKey && hasUserProfile) return null;
+function AiHint({ hasGeminiKey, hasLetterFacts }: AiReadiness) {
+  if (hasGeminiKey && hasLetterFacts) return null;
   return (
     <Alert>
       <SparklesIcon aria-hidden="true" />
@@ -164,9 +164,10 @@ function AiHint({ hasGeminiKey, hasUserProfile }: AiReadiness) {
               .
             </li>
           )}
-          {hasUserProfile ? null : (
+          {hasLetterFacts ? null : (
             <li>
-              Fyll i din erfarenhet och dina styrkor under{" "}
+              Fyll i och spara ditt CV här nedanför, med minst ett jobb, en
+              utbildning eller ett projekt. Du kan också skriva om dem under{" "}
               <Link href="/profile" className={hintLinkClassName}>
                 Om mig
               </Link>

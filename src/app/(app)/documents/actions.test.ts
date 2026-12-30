@@ -72,7 +72,10 @@ describe("Spara CV", () => {
       template: "modern",
       accentColor: "#1f3a5f",
     });
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/documents");
+    // Jobb och Om mig visar om det finns ett CV att skriva brev utifrån.
+    for (const path of ["/documents", "/dashboard", "/profile"]) {
+      expect(mocks.revalidatePath).toHaveBeenCalledWith(path);
+    }
   });
 
   it("ändrar bara den egna raden, och bara den version som sidan öppnade", async () => {

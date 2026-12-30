@@ -1,7 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2Icon, CircleAlertIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
+import {
+  CheckCircle2Icon,
+  CircleAlertIcon,
+  FileTextIcon,
+  UserIcon,
+} from "lucide-react";
 
 import {
   saveUserProfileAction,
@@ -33,6 +39,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
 type UserProfileFormProps = {
+  /** Om det sparade CV:t räcker för att AI ska kunna skriva brev. */
+  hasCv: boolean;
   about: string;
   experience: string;
   projects: string;
@@ -51,6 +59,7 @@ const toneOptions = [
 ];
 
 export function UserProfileForm({
+  hasCv,
   about,
   experience,
   projects,
@@ -67,6 +76,9 @@ export function UserProfileForm({
     saveUserProfileAction,
     initialState,
   );
+  const factsDescription = hasCv
+    ? "Frivilligt. Skriv bara det som inte står i ditt CV."
+    : "Frivilligt.";
 
   return (
     <Card>
@@ -81,6 +93,27 @@ export function UserProfileForm({
       <CardContent>
         <form action={formAction}>
           <FieldGroup>
+            <Alert>
+              <FileTextIcon aria-hidden="true" />
+              <AlertTitle>
+                {hasCv
+                  ? "Erfarenhet, projekt och utbildning hämtas från ditt CV"
+                  : "Har du ett CV? Då slipper du skriva allt här"}
+              </AlertTitle>
+              <AlertDescription>
+                {hasCv
+                  ? "Du behöver inte skriva dem här igen. Säger CV:t och Om mig olika saker gäller CV:t. Ändra det under "
+                  : "Utan CV behöver AI din erfarenhet, dina projekt eller din utbildning härifrån. Spara ditt CV under "}
+                <Link
+                  href="/documents"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  CV och brev
+                </Link>
+                .
+              </AlertDescription>
+            </Alert>
+
             <Field>
               <FieldLabel htmlFor="about">Om mig</FieldLabel>
               <Textarea
@@ -92,7 +125,8 @@ export function UserProfileForm({
                 disabled={pending}
               />
               <FieldDescription id="about-description">
-                Frivilligt.
+                Frivilligt. Ort och Övrigt i CV:t används inte i brevet, så
+                skriv gärna här var du bor och om du har körkort.
               </FieldDescription>
             </Field>
 
@@ -103,9 +137,12 @@ export function UserProfileForm({
                 name="experience"
                 defaultValue={experience}
                 placeholder="Beskriv din arbetslivserfarenhet, roller och branscher du jobbat inom…"
-                required
+                aria-describedby="experience-description"
                 disabled={pending}
               />
+              <FieldDescription id="experience-description">
+                {factsDescription}
+              </FieldDescription>
             </Field>
 
             <Field>
@@ -119,7 +156,7 @@ export function UserProfileForm({
                 disabled={pending}
               />
               <FieldDescription id="projects-description">
-                Frivilligt.
+                {factsDescription}
               </FieldDescription>
             </Field>
 
@@ -134,7 +171,7 @@ export function UserProfileForm({
                 disabled={pending}
               />
               <FieldDescription id="education-description">
-                Frivilligt.
+                {factsDescription}
               </FieldDescription>
             </Field>
 
@@ -147,9 +184,12 @@ export function UserProfileForm({
                 name="strengths"
                 defaultValue={strengths}
                 placeholder="Vad är du bra på? Tekniker, mjuka kompetenser, certifieringar…"
-                required
+                aria-describedby="strengths-description"
                 disabled={pending}
               />
+              <FieldDescription id="strengths-description">
+                Frivilligt.
+              </FieldDescription>
             </Field>
 
             <Field>

@@ -12,6 +12,7 @@ import { getSavedCv } from "@/data/cv";
 import { getCvPhotoUrl } from "@/data/cv-photo";
 import { aiRequirements } from "@/lib/ai-requirements";
 import { DEFAULT_DOCUMENT_DESIGN } from "@/lib/document-design";
+import { hasLetterFacts } from "@/lib/letter-facts";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUser } from "@/lib/session";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -55,12 +56,12 @@ async function DocumentsLoader() {
     }),
     prisma.userProfile.findUnique({
       where: { userId: user.id },
-      select: { id: true },
+      select: { experience: true, projects: true, education: true },
     }),
   ]);
   const readiness = {
     hasGeminiKey: geminiKey !== null,
-    hasUserProfile: userProfile !== null,
+    hasLetterFacts: hasLetterFacts(cv, userProfile),
   };
 
   return (

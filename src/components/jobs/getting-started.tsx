@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 type GettingStartedProps = {
   hasGeminiKey: boolean;
-  hasUserProfile: boolean;
+  hasLetterFacts: boolean;
 };
 
 const changeLinkClassName =
@@ -33,7 +33,7 @@ const changeLinkClassName =
  */
 export function GettingStarted({
   hasGeminiKey,
-  hasUserProfile,
+  hasLetterFacts,
 }: GettingStartedProps) {
   return (
     <Card>
@@ -102,22 +102,36 @@ export function GettingStarted({
 
           <Step
             number={3}
-            title="Fyll i Om mig"
-            done={hasUserProfile}
-            description="Din erfarenhet, dina styrkor och vad du söker. Används när AI skriver förslag på personliga brev."
+            title="Lägg till ditt CV eller fyll i Om mig"
+            done={hasLetterFacts}
+            description="Används när AI skriver förslag på personliga brev. Det räcker med ett av dem, men med båda blir breven mer personliga."
           >
-            {hasUserProfile ? (
-              <Link href="/profile" className={changeLinkClassName}>
-                Ändra
-              </Link>
+            {hasLetterFacts ? (
+              <div className="flex flex-wrap gap-4">
+                <Link href="/documents" className={changeLinkClassName}>
+                  Ditt CV
+                </Link>
+                <Link href="/profile" className={changeLinkClassName}>
+                  Om mig
+                </Link>
+              </div>
             ) : (
-              <Link
-                href="/profile"
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-              >
-                <UserIcon data-icon="inline-start" aria-hidden="true" />
-                Fyll i Om mig
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/documents"
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                >
+                  <FileTextIcon data-icon="inline-start" aria-hidden="true" />
+                  Lägg till CV
+                </Link>
+                <Link
+                  href="/profile"
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                >
+                  <UserIcon data-icon="inline-start" aria-hidden="true" />
+                  Fyll i Om mig
+                </Link>
+              </div>
             )}
           </Step>
         </ol>

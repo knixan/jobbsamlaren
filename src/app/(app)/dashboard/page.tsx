@@ -38,6 +38,7 @@ import {
   statusTabWhere,
   type StatusTab,
 } from "@/lib/job-status";
+import { hasLetterFacts } from "@/lib/letter-facts";
 import { prisma } from "@/lib/prisma";
 import {
   dashboardHref,
@@ -87,7 +88,7 @@ async function DashboardResults({
   const query = parseDashboardFilters(rawQuery);
   // Sessionen är cachad, så Next vet inte att läsningarna nedan sker per request.
   await io();
-  const [profiles, geminiCredential, userProfile] = await Promise.all([
+  const [profiles, geminiCredential, userProfile, savedCv] = await Promise.all([
     prisma.searchProfile.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "asc" },
@@ -99,12 +100,13 @@ async function DashboardResults({
     }),
     prisma.userProfile.findUnique({
       where: { userId: user.id },
-      select: { id: true },
+      select: { experience: true, projects: true, education: true },
     }),
+    getSavedCv(user.id),
   ]);
   const readiness = {
     hasGeminiKey: geminiCredential !== null,
-    hasUserProfile: userProfile !== null,
+    hasLetterFacts: hasLetterFacts(savedCv, userProfile),
   };
 
   if (profiles.length === 0) {
@@ -132,49 +134,42 @@ async function DashboardResults({
     removed: true,
   });
 
-  const [
-    matches,
-    groupedCounts,
-    removedCount,
-    clearableCount,
-    letters,
-    savedCv,
-  ] = await Promise.all([
-    prisma.jobMatch.findMany({
-      where: removedTab
-        ? removedWhere
-        : { AND: [baseWhere, statusTabWhere(tab)] },
-      // Postgres lägger NULL först vid DESC. Orankade och odaterade jobb ska
-      // hamna sist, och jobb utan publiceringsdatum sorteras på när de hittades.
-      // Borttagna: senast borttagna först.
-      orderBy: removedTab
-        ? [{ hiddenAt: "desc" }, { job: { firstSeenAt: "desc" } }]
-        : query.sort === "date"
-          ? [
-              { job: { publishedAt: { sort: "desc", nulls: "last" } } },
-              { job: { firstSeenAt: "desc" } },
-            ]
-          : [
-              { relevanceScore: { sort: "desc", nulls: "last" } },
-              { keywordScore: "desc" },
-              { job: { publishedAt: { sort: "desc", nulls: "last" } } },
-              { job: { firstSeenAt: "desc" } },
-            ],
-      take: query.visa,
-      select: jobCardMatchSelect,
-    }),
-    prisma.jobMatch.groupBy({
-      by: ["progress", "filterExcluded"],
-      where: baseWhere,
-      _count: { _all: true },
-    }),
-    prisma.jobMatch.count({ where: removedWhere }),
-    prisma.jobMatch.count({
-      where: { AND: [baseWhere, clearableMatchesWhere] },
-    }),
-    getSavedLetters(user.id),
-    getSavedCv(user.id),
-  ]);
+  const [matches, groupedCounts, removedCount, clearableCount, letters] =
+    await Promise.all([
+      prisma.jobMatch.findMany({
+        where: removedTab
+          ? removedWhere
+          : { AND: [baseWhere, statusTabWhere(tab)] },
+        // Postgres lägger NULL först vid DESC. Orankade och odaterade jobb ska
+        // hamna sist, och jobb utan publiceringsdatum sorteras på när de hittades.
+        // Borttagna: senast borttagna först.
+        orderBy: removedTab
+          ? [{ hiddenAt: "desc" }, { job: { firstSeenAt: "desc" } }]
+          : query.sort === "date"
+            ? [
+                { job: { publishedAt: { sort: "desc", nulls: "last" } } },
+                { job: { firstSeenAt: "desc" } },
+              ]
+            : [
+                { relevanceScore: { sort: "desc", nulls: "last" } },
+                { keywordScore: "desc" },
+                { job: { publishedAt: { sort: "desc", nulls: "last" } } },
+                { job: { firstSeenAt: "desc" } },
+              ],
+        take: query.visa,
+        select: jobCardMatchSelect,
+      }),
+      prisma.jobMatch.groupBy({
+        by: ["progress", "filterExcluded"],
+        where: baseWhere,
+        _count: { _all: true },
+      }),
+      prisma.jobMatch.count({ where: removedWhere }),
+      prisma.jobMatch.count({
+        where: { AND: [baseWhere, clearableMatchesWhere] },
+      }),
+      getSavedLetters(user.id),
+    ]);
   const requirements = aiRequirements(readiness);
   const missingForAi = requirements.classify ?? requirements.coverLetter;
 
@@ -261,12 +256,12 @@ async function DashboardResults({
           <AlertTitle>
             {requirements.classify
               ? "AI-ranka och Personligt brev kräver en Gemini-nyckel"
-              : "Personligt brev kräver att Om mig är ifylld"}
+              : "Personligt brev kräver ett sparat CV eller Om mig"}
           </AlertTitle>
           <AlertDescription>
             {requirements.classify
               ? "Med din egen nyckel från Google AI Studio kan jobben rankas mot profilen och du kan få förslag på personliga brev."
-              : "Breven skrivs utifrån din erfarenhet, dina styrkor och vad du söker."}{" "}
+              : "AI skriver breven utifrån dina jobb, utbildningar och projekt. Spara ditt CV eller fyll i dem under Om mig."}{" "}
             <Link
               href={missingForAi.href}
               className="font-medium text-primary underline-offset-4 hover:underline"

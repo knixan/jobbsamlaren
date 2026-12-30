@@ -111,6 +111,9 @@ export async function saveCvAction(input: SaveCvInput): Promise<SaveCvResult> {
   }
 
   revalidatePath("/documents");
+  // Där syns om det finns ett CV som AI kan skriva brev utifrån.
+  revalidatePath("/dashboard");
+  revalidatePath("/profile");
   return {
     status: "success",
     message: "CV:t är sparat.",

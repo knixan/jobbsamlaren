@@ -7,7 +7,7 @@ export function PrivacyPolicy() {
   return (
     <LegalDocument
       title="Integritetspolicy"
-      updated="29 december 2026"
+      updated="30 december 2026"
       intro={
         <p>
           Här står vilka personuppgifter Jobbsamlaren behandlar, varför, hur
@@ -87,15 +87,17 @@ export function PrivacyPolicy() {
           förslag på sökprofiler eller fylla i CV-formuläret, och kastas sedan.
         </p>
         <p>
-          CV:t på sidan CV och brev sparas när du trycker Spara. Det du skriver
-          själv skickas inte till Gemini, förutom ditt namn när du ber AI skriva
-          ett personligt brev. PDF:en skapas i din egen webbläsare och sparas
-          inte hos oss.
+          CV:t på sidan CV och brev sparas när du trycker Spara. Det skickas
+          bara till Gemini när du ber AI skriva ett personligt brev. PDF:en
+          skapas i din egen webbläsare och sparas inte hos oss.
         </p>
         <p>
           Ett personligt brev sparas bara när du trycker Spara. Ber du AI skriva
-          brevet skickas annonsen, ditt namn och Om mig till Gemini. Det du
-          sedan ändrar i texten, och brev du skriver själv, skickas inte dit.
+          brevet skickas annonsen, Om mig och delar av ditt sparade CV till
+          Gemini: namn, yrkestitel, presentation, erfarenhet, utbildning,
+          projekt, kompetenser och språk. CV:ts fält för e-post, telefon, ort,
+          länkar och Övrigt skickas inte. Det du sedan ändrar i texten, och brev
+          du skriver själv, skickas inte dit.
         </p>
         <p>
           En profilbild beskärs och krymps i din webbläsare innan den sparas, så
@@ -128,10 +130,10 @@ export function PrivacyPolicy() {
           <li>
             <strong>Google (Gemini)</strong>: när du använder AI-funktionerna
             (ranka jobb, personligt brev, förslag från CV) skickas annonstexten,
-            dina sökprofiler, ditt namn, Om mig eller CV-texten till Google med
-            din egen nyckel. Googles villkor för din nyckel gäller. På Googles
-            gratisnivå får Google använda det som skickas för att förbättra sina
-            tjänster.
+            dina sökprofiler, ditt namn, Om mig eller uppgifter ur ditt CV till
+            Google med din egen nyckel. Googles villkor för din nyckel gäller.
+            På Googles gratisnivå får Google använda det som skickas för att
+            förbättra sina tjänster.
           </li>
         </ul>
         <p>

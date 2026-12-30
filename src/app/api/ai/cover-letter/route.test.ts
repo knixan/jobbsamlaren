@@ -12,7 +12,7 @@ vi.mock("@/lib/session", () => ({
 vi.mock("@/services/ai/generate-cover-letter", () => ({
   AiRateLimitError: class extends Error {},
   CoverLetterJobNotFoundError: class extends Error {},
-  CoverLetterProfileMissingError: class extends Error {},
+  CoverLetterFactsMissingError: class extends Error {},
   generateCoverLetterForUser: mocks.generate,
 }));
 
