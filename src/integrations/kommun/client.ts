@@ -4,6 +4,11 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import {
+  endOfDay,
+  parseMunicipalFeed,
+  type FeedJob,
+} from "@/integrations/kommun/feeds";
+import {
   MUNICIPAL_SITES,
   type MunicipalSite,
 } from "@/integrations/kommun/sites";
@@ -12,6 +17,7 @@ import { cleanHtml, decodeHtml } from "@/integrations/shared/html";
 import { httpUrlSchema } from "@/integrations/shared/http-url";
 import { includesWordForm } from "@/integrations/shared/term-matching";
 import type { ScrapedJobHit } from "@/integrations/shared/scraped-sync";
+import { matchesRegionLocation } from "@/integrations/varbi/client";
 
 export const municipalHitSchema = z.object({
   id: z.string().min(1),
@@ -22,6 +28,7 @@ export const municipalHitSchema = z.object({
   description: z.string().nullable(),
   publishedAt: z.string().nullable(),
   expiresAt: z.string().nullable().optional(),
+  employmentType: z.string().nullable().optional(),
 });
 
 export type MunicipalHit = z.infer<typeof municipalHitSchema>;
@@ -51,7 +58,9 @@ export async function searchMunicipalJobs({
   complete: boolean;
 }> {
   const sites = selectSites(locations);
-  const settled = await Promise.allSettled(sites.map(fetchMunicipalSite));
+  const settled = await Promise.allSettled(
+    sites.map((site) => fetchMunicipalSite(site, locations)),
+  );
   const hits = settled.flatMap((result) =>
     result.status === "fulfilled" ? result.value.hits : [],
   );
@@ -94,16 +103,23 @@ export function parseMunicipalListings(
     }
 
     if (!isJobUrl(url, site, title)) continue;
-    const publishedAt = extractNearbyDate(html, match.index ?? 0);
+    const dates = site.datesAreDeadlines
+      ? {
+          publishedAt: null,
+          expiresAt: endOfDay(
+            extractDateAfter(html, (match.index ?? 0) + match[0].length),
+          ),
+        }
+      : { publishedAt: extractNearbyDate(html, match.index ?? 0) };
 
     rawHits.push({
-      id: `${site.slug}:${createHash("sha256").update(url.href).digest("hex").slice(0, 24)}`,
+      id: hitId(site, url.href),
       url: url.href,
       title,
       company: site.name,
       location: site.location,
       description: null,
-      publishedAt,
+      ...dates,
     });
   }
 
@@ -128,7 +144,7 @@ function embeddedVismaAssignments(html: string, site: MunicipalSite) {
     const url = match[1]!;
     const title = decodeHtml(JSON.parse(`"${match[3]}"`) as string).trim();
     return {
-      id: `${site.slug}:${createHash("sha256").update(url).digest("hex").slice(0, 24)}`,
+      id: hitId(site, url),
       url,
       title,
       company: site.name,
@@ -136,20 +152,70 @@ function embeddedVismaAssignments(html: string, site: MunicipalSite) {
       description: null,
       publishedAt: null,
       // Sista ansökningsdag: annonsen räknas som utgången dagen efter.
-      expiresAt: match[2] ? `${match[2]}T23:59:59+01:00` : null,
+      expiresAt: endOfDay(match[2]),
     };
   });
 }
 
-async function fetchMunicipalSite(site: MunicipalSite) {
+function hitId(site: MunicipalSite, url: string) {
+  return `${site.slug}:${createHash("sha256").update(url).digest("hex").slice(0, 24)}`;
+}
+
+/** Ett jobb ur sidans JSON-flöde, med länken som sidan själv använder. */
+function feedHit(site: MunicipalSite, jobUrl: string, job: FeedJob) {
+  const url = new URL(
+    // Visma-id:t är en del av sökvägen, Sitevisions ligger i frågan.
+    jobUrl.endsWith("/")
+      ? `${jobUrl}${job.reference}/`
+      : `${jobUrl}${job.reference}`,
+  ).href;
+  return municipalHitSchema.parse({
+    id: hitId(site, url),
+    url,
+    title: job.title,
+    company: site.name,
+    location:
+      [job.town, job.county].filter(Boolean).join(", ") || site.location,
+    description: job.description,
+    publishedAt: job.publishedAt,
+    expiresAt: job.expiresAt,
+    employmentType: job.employmentType,
+  });
+}
+
+async function fetchFeedSite(
+  site: MunicipalSite,
+  feed: NonNullable<MunicipalSite["feed"]>,
+  locations: string[],
+) {
+  const body = await fetchText(feed.url, site.name, "application/json");
+  let data: unknown;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    throw new Error(`${site.name} returnerade ett oväntat annonsformat.`);
+  }
+  const jobs = parseMunicipalFeed(data, feed.kind, site.name).filter(
+    // En region väljs för hela länet, så annonsens ort avgör här.
+    (job) => site.kind !== "REGION" || matchesRegionLocation(job, locations),
+  );
+  return {
+    hits: uniqueByUrl(jobs.map((job) => feedHit(site, feed.jobUrl, job))),
+    complete: true,
+  };
+}
+
+async function fetchMunicipalSite(site: MunicipalSite, locations: string[]) {
+  if (site.feed) return fetchFeedSite(site, site.feed, locations);
+
   const urls = new Set([site.url, ...(site.listingUrls ?? [])]);
-  const firstHtml = await fetchHtml(site.url, site.name);
+  const firstHtml = await fetchText(site.url, site.name);
   for (const url of extractRecruitmentUrls(firstHtml, site.url)) urls.add(url);
 
   const pages = await Promise.allSettled(
     [...urls].slice(0, 5).map(async (url) => ({
       url,
-      html: url === site.url ? firstHtml : await fetchHtml(url, site.name),
+      html: url === site.url ? firstHtml : await fetchText(url, site.name),
     })),
   );
 
@@ -165,10 +231,14 @@ async function fetchMunicipalSite(site: MunicipalSite) {
   };
 }
 
-async function fetchHtml(url: string, sourceName: string) {
+async function fetchText(
+  url: string,
+  sourceName: string,
+  accept = "text/html",
+) {
   const response = await fetch(url, {
     headers: {
-      Accept: "text/html",
+      Accept: accept,
       "User-Agent": "Jobbsamlaren/1.0 (+https://www.jobbsamlaren.se)",
     },
     redirect: "follow",
@@ -252,7 +322,9 @@ function isJobUrl(url: URL, site: MunicipalSite, title: string) {
   }
   if (matchesHost(host, "reachmee.com")) {
     return Boolean(
-      url.searchParams.get("jobbid") ?? url.searchParams.get("rmjob"),
+      url.searchParams.get("jobbid") ??
+      url.searchParams.get("rmjob") ??
+      url.searchParams.get("job_id"),
     );
   }
 
@@ -317,6 +389,12 @@ export function filterMunicipalHitsByKeywords(
 function extractNearbyDate(html: string, index: number) {
   const nearby = cleanHtml(html.slice(Math.max(0, index - 250), index + 500));
   return nearby.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] ?? null;
+}
+
+/** Första datumet efter annonslänken, men aldrig nästa annons datum. */
+function extractDateAfter(html: string, end: number) {
+  const row = html.slice(end, end + 1000).split(/<tr\b|<a\b/i)[0]!;
+  return cleanHtml(row).match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] ?? null;
 }
 
 function uniqueByUrl<T extends { url: string }>(hits: T[]) {

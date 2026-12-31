@@ -27,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CAREERGRAIN_BRANDS } from "@/integrations/careergrain/client";
 import {
   COVERED_MUNICIPALITIES,
   COVERED_REGIONS,
@@ -40,11 +39,12 @@ const aiFeatures = [
   "Utkast till personliga brev utifrån ditt CV",
 ];
 
+// Sogeti och Capgemini nämns inte: deras API nekade hämtning 2026-12-31.
 const sourceGroups = [
   { title: "Jobbsidor", names: ["Platsbanken", "ITjobb.se"] },
   {
     title: "Företag och bemanning",
-    names: [...TEAMTAILOR_SITES.map(({ name }) => name), ...CAREERGRAIN_BRANDS],
+    names: TEAMTAILOR_SITES.map(({ name }) => name),
   },
   { title: "Kommuner", names: COVERED_MUNICIPALITIES },
   { title: "Regioner", names: COVERED_REGIONS },
@@ -54,7 +54,6 @@ const mainSourceCategories = [
   "Platsbanken",
   "ITjobb.se",
   "Företag och bemanning",
-  "Sogeti och Capgemini",
   "Kommuner och regioner",
 ];
 

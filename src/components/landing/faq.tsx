@@ -45,11 +45,11 @@ const leftColumn: Question[] = [
     answer: (
       <p>
         Från Platsbanken, ITjobb.se, {TEAMTAILOR_SITES.length} företag och
-        bemanningsbolag (bland andra Poolia, Castra och Kry), Sogeti och
-        Capgemini samt {COVERED_MUNICIPALITIES.length} kommuner och{" "}
-        {COVERED_REGIONS.length} regioner, bland andra Stockholm, Göteborg och
-        Västra Götalandsregionen. Du väljer källor i varje sökprofil och hämtar
-        nya jobb med knappen <em>Hämta nya jobb</em>.
+        bemanningsbolag (bland andra Poolia, Castra och Kry) samt{" "}
+        {COVERED_MUNICIPALITIES.length} kommuner och {COVERED_REGIONS.length}{" "}
+        regioner, bland andra Stockholm, Göteborg och Västra Götalandsregionen.
+        Du väljer källor i varje sökprofil och hämtar nya jobb med knappen{" "}
+        <em>Hämta nya jobb</em>.
       </p>
     ),
   },

@@ -215,9 +215,9 @@ describe("municipal job client", () => {
   });
 
   it("räknar bara adresser som följer sajtens annonsmönster som jobb", () => {
-    const site = MUNICIPAL_SITES.find((s) => s.slug === "region-gavleborg")!;
+    const site = MUNICIPAL_SITES.find((s) => s.slug === "region-kronoberg")!;
     const html = `<main>
-      <a href="/jobb-och-utbildning/lediga-jobb/1461915/">Audionom till hörselvården</a>
+      <a href="/jobb-och-utbildning/lediga-jobb/lediga-jobb/audionom/">Audionom till hörselvården</a>
       <a href="/jobb-och-utbildning/lediga-jobb/sommarjobb/">Sommarjobb i regionen</a>
       <a href="/jobb-och-utbildning/lediga-jobb/fragor-och-svar">Frågor och svar om jobb</a>
     </main>`;
@@ -228,8 +228,124 @@ describe("municipal job client", () => {
       "Audionom till hörselvården",
     ]);
     expect(hits[0]).toMatchObject({
-      company: "Region Gävleborg",
-      location: "Gävleborgs län",
+      company: "Region Kronoberg",
+      location: "Kronobergs län",
+    });
+  });
+
+  it("läser ReachMees lista med sista ansökningsdag (Linköping)", () => {
+    const site = MUNICIPAL_SITES.find((s) => s.slug === "linkoping")!;
+    const row = (id: number, title: string, date: string) =>
+      `<tr><td><a href='https://web103.reachmee.com/ext/I017/1115/job?site=24&lang=SE&job_id=${id}'>${title}</a></td>
+       <td><span>Sista ansökningsdag:</span> ${date}</td></tr>`;
+    const html = `<a href="https://web103.reachmee.com/ext/I017/1115/profile?site=24">Skapa profil</a>
+      ${row(1, "Skolpsykolog", "")}${row(2, "Biståndsbedömare", "2027-01-17")}`;
+
+    const hits = parseMunicipalListings(html, site);
+
+    expect(hits).toEqual([
+      // Utan eget datum får annonsen inte nästa annons datum.
+      expect.objectContaining({ title: "Skolpsykolog", expiresAt: null }),
+      expect.objectContaining({
+        title: "Biståndsbedömare",
+        publishedAt: null,
+        expiresAt: "2027-01-17T23:59:59+01:00",
+      }),
+    ]);
+  });
+
+  it("läser Landskronas annonser men inte sidnumren eller flödet", () => {
+    const site = MUNICIPAL_SITES.find((s) => s.slug === "landskrona")!;
+    const html = `<table><tr><td>
+        <a href="https://landskrona.se/jobb/trafiklarare/">Trafiklärare</a>
+        </td><td>2027-01-03</td><td>2026-12-10</td></tr></table>
+      <a href="/jobb/feed/">Prenumerera</a>
+      <a href="/jobb/?archive_page=2">Nästa sida</a>`;
+
+    expect(parseMunicipalListings(html, site)).toEqual([
+      expect.objectContaining({
+        title: "Trafiklärare",
+        url: "https://landskrona.se/jobb/trafiklarare/",
+        expiresAt: "2027-01-03T23:59:59+01:00",
+      }),
+    ]);
+  });
+
+  describe("sidor med JSON-flöde", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    const ad = (id: string, town: string) => ({
+      "@AssignmentId": id,
+      Localization: {
+        AssignmentLoc: {
+          AssignmentTitle: "Sjuksköterska",
+          Municipality: { Name: town },
+          County: { Name: "Gävleborgs län" },
+        },
+      },
+    });
+
+    it("tar bara med regionens jobb på profilens ort", async () => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+        Response.json({
+          Assignmentlist: {
+            Assignments: { Assignment: [ad("1", "Gävle"), ad("2", "Ljusdal")] },
+          },
+        }),
+      );
+
+      const result = await searchMunicipalJobs({
+        keywords: ["Sjuksköterska"],
+        locations: ["Gävle"],
+      });
+
+      expect(result.hits).toEqual([
+        expect.objectContaining({
+          url: "https://www.regiongavleborg.se/jobb-och-utbildning/lediga-jobb/1/",
+          location: "Gävle, Gävleborgs län",
+        }),
+      ]);
+    });
+
+    it("länkar till annonsen på Mjölbys egen sida", async () => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+        Response.json({
+          positions: [
+            {
+              guid: "EC5DD593-D59D-4141-96F7-D46FE9E64277",
+              title: "Stödpedagog",
+            },
+          ],
+        }),
+      );
+
+      const { hits } = await searchMunicipalJobs({
+        keywords: ["Stödpedagog"],
+        locations: ["Mjölby"],
+      });
+
+      expect(hits).toEqual([
+        expect.objectContaining({
+          company: "Mjölby kommun",
+          location: "Mjölby",
+          url: "https://www.mjolby.se/jobb-och-foretagande/jobb-och-praktik/lediga-jobb/ledigt-jobb?id=EC5DD593-D59D-4141-96F7-D46FE9E64277",
+        }),
+      ]);
+    });
+
+    it("räknar en HTML-sida i stället för JSON som ett fel", async () => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(
+        async () => new Response("<main>Underhåll</main>"),
+      );
+
+      await expect(
+        searchMunicipalJobs({
+          keywords: ["Stödpedagog"],
+          locations: ["Mjölby"],
+        }),
+      ).rejects.toThrow("Ingen kommunal jobbsida kunde hämtas.");
     });
   });
 

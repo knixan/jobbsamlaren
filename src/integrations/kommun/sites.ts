@@ -1,3 +1,4 @@
+import type { MunicipalFeed } from "@/integrations/kommun/feeds";
 import type { CountyName } from "@/integrations/shared/counties";
 
 export type MunicipalSite = {
@@ -16,6 +17,13 @@ export type MunicipalSite = {
    * jobbsidan också länkar till informationssidor under samma sökväg.
    */
   jobUrlPattern?: RegExp;
+  /** Datumet efter annonslänken är sista ansökningsdag, inte publicering. */
+  datesAreDeadlines?: boolean;
+  /**
+   * Annonserna som JSON, när sidan själv laddar in dem med JavaScript.
+   * `jobUrl` är annonsens adress fram till referensen i flödet.
+   */
+  feed?: MunicipalFeed & { jobUrl: string };
 };
 
 export const MUNICIPAL_SITES = [
@@ -46,6 +54,12 @@ export const MUNICIPAL_SITES = [
     location: "Mjölby",
     regions: ["Östergötland"],
     url: "https://www.mjolby.se/jobb-och-foretagande/jobb-och-praktik/lediga-jobb",
+    feed: {
+      kind: "SITEVISION_POSITIONS",
+      url: "https://www.mjolby.se/appresource/4.54f0df571830d245d7ddf519/12.18e020761847739bfad12f2e/positions",
+      jobUrl:
+        "https://www.mjolby.se/jobb-och-foretagande/jobb-och-praktik/lediga-jobb/ledigt-jobb?id=",
+    },
   },
   {
     slug: "linkoping",
@@ -53,6 +67,11 @@ export const MUNICIPAL_SITES = [
     location: "Linköping",
     regions: ["Östergötland"],
     url: "https://www.linkoping.se/arbete-och-lediga-jobb/lediga-jobb",
+    // Kommunsidan länkar bara till inloggningen i ReachMee, inte till listan.
+    listingUrls: [
+      "https://web103.reachmee.com/ext/I017/1115/main?site=24&validator=2717af9c264e61488956830534822500&lang=SE",
+    ],
+    datesAreDeadlines: true,
   },
   {
     slug: "norrkoping",
@@ -78,6 +97,11 @@ export const MUNICIPAL_SITES = [
     location: "Hallsberg",
     regions: ["Örebro län"],
     url: "https://www.hallsberg.se/arbete-och-naringsliv/jobb-och-praktik/sok-lediga-jobb.html",
+    // Listan bäddas in av ett skript, så adressen finns inte i sidan.
+    listingUrls: [
+      "https://web103.reachmee.com/ext/I021/1763/main?site=6&validator=739bf345e7b4eddd0704f3e9828a8941&lang=SE",
+    ],
+    datesAreDeadlines: true,
   },
   {
     slug: "askersund",
@@ -118,7 +142,15 @@ export const MUNICIPAL_SITES = [
     name: "Landskrona stad",
     location: "Landskrona",
     regions: ["Skåne"],
-    url: "https://www.landskrona.se/jobb/",
+    url: "https://landskrona.se/jobb/",
+    // 12 annonser per sida. En sida efter den sista är tom.
+    listingUrls: [
+      "https://landskrona.se/jobb/?archive_page=2",
+      "https://landskrona.se/jobb/?archive_page=3",
+      "https://landskrona.se/jobb/?archive_page=4",
+    ],
+    jobUrlPattern: /^\/jobb\/(?!feed\/)[^/?#]+\/$/,
+    datesAreDeadlines: true,
   },
   // Tillagda 2026-12-07 (#60). robots.txt tillåter jobbsidorna och ingen av
   // dem har en Content-Signal.
@@ -179,6 +211,10 @@ export const MUNICIPAL_SITES = [
     kind: "REGION",
     county: "Gävleborgs län",
     url: "https://www.regiongavleborg.se/jobb-och-utbildning/lediga-jobb/",
-    jobUrlPattern: /^\/jobb-och-utbildning\/lediga-jobb\/\d+\/?$/,
+    feed: {
+      kind: "VISMA_ASSIGNMENTS",
+      url: "https://www.regiongavleborg.se/jobs/getall?guidGroup=ce8321e9-1b07-423b-8f13-b00e20cf0b76",
+      jobUrl: "https://www.regiongavleborg.se/jobb-och-utbildning/lediga-jobb/",
+    },
   },
 ] as const satisfies readonly MunicipalSite[];
